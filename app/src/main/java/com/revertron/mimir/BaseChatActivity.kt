@@ -446,6 +446,11 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
             attachmentPanel.visibility = View.GONE
             attachment?.stagedFile?.delete()
             attachment = null
+            // Back to an empty composer, so the button has to return to its
+            // record icon. Without this it keeps the send arrow and stays out
+            // of mic mode, which swallows both the record hold and the
+            // voice/video toggle until the user types something.
+            updateSendButtonIcon()
         }
     }
 

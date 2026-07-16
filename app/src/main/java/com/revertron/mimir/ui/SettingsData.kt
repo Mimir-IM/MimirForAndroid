@@ -20,6 +20,37 @@ object SettingsData {
     const val KEY_CLIENT_PRIORITY = "client-priority"
     const val DEFAULT_CLIENT_PRIORITY = 1
 
+    // Auto-download size caps in bytes, stored as strings because the radio
+    // dialog persists its option values verbatim. "0" = never, "-1" = always,
+    // positive = download only files up to that size. Strangers default to
+    // never; contacts and groups to 10 MB.
+    //
+    // 10 MB rather than 5: a 60 s video message is the largest thing a contact
+    // can routinely send, and it lands near 5 MB — close enough to a 5 MB cap
+    // that a long take could silently fall back to a download button, which is
+    // the exact complaint this all started from. These only apply to users who
+    // never opened the dialog: a selection persists its own key, and
+    // getString() falls back to the default only when the key is absent, so
+    // changing them cannot override anyone's explicit choice.
+    const val DEFAULT_AUTO_DOWNLOAD_CONTACTS = "10485760"
+    const val DEFAULT_AUTO_DOWNLOAD_OTHERS = "0"
+    const val DEFAULT_AUTO_DOWNLOAD_GROUPS = "10485760"
+
+    /**
+     * The three auto-download caps in bytes, ordered as
+     * `MimirApp.setAutoDownload(contacts, others, groups)` takes them.
+     */
+    fun autoDownloadCaps(context: Context): Triple<Long, Long, Long> {
+        val sp = PreferenceManager.getDefaultSharedPreferences(context)
+        fun cap(key: String, default: String) =
+            (sp.getString(key, default) ?: default).toLongOrNull() ?: default.toLong()
+        return Triple(
+            cap(KEY_AUTO_DOWNLOAD_CONTACTS, DEFAULT_AUTO_DOWNLOAD_CONTACTS),
+            cap(KEY_AUTO_DOWNLOAD_OTHERS, DEFAULT_AUTO_DOWNLOAD_OTHERS),
+            cap(KEY_AUTO_DOWNLOAD_GROUPS, DEFAULT_AUTO_DOWNLOAD_GROUPS),
+        )
+    }
+
     fun create(context: Context): List<SettingsAdapter.Item> {
         val sp = PreferenceManager.getDefaultSharedPreferences(context)
 

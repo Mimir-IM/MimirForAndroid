@@ -510,6 +510,12 @@ class ConnectionService : Service() {
                         val n = NotificationHelper.createForegroundServiceNotification(this, State.Offline, "", 0)
                         startForeground(1, n)
 
+                        // Auto-download caps from Settings ("Receive settings").
+                        // Hardcoding these here would make those three options
+                        // cosmetic; the settings activity also calls
+                        // app.setAutoDownload(...) so a change applies live.
+                        val (adContacts, adOthers, adGroups) = SettingsData.autoDownloadCaps(this)
+
                         Thread {
                             try {
                                 val config = AppConfig(
@@ -519,9 +525,9 @@ class ConnectionService : Service() {
                                     peerPort = PEER_PORT,
                                     mediatorPort = MEDIATOR_PORT,
                                     filesPort = FILES_PORT,
-                                    autoDownloadContacts = 5L * 1024 * 1024,
-                                    autoDownloadOthers = 0L,
-                                    autoDownloadGroups = 5L * 1024 * 1024,
+                                    autoDownloadContacts = adContacts,
+                                    autoDownloadOthers = adOthers,
+                                    autoDownloadGroups = adGroups,
                                     multicastEnabled = multicast,
                                     // This device's announce priority among our own clients
                                     // (siblings). Higher = preferred when a contact connects to

@@ -11,6 +11,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.Presentation
+import androidx.media3.transformer.AudioEncoderSettings
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.Effects
 import androidx.media3.transformer.DefaultEncoderFactory
@@ -25,15 +26,42 @@ import java.io.File
  * Square-crops and recompresses a recorded video-message take.
  *
  * Center-crops the (rectangular) capture to a square and scales it to
- * [SIZE]x[SIZE], re-encoding video at [VIDEO_BITRATE] (H.264) so the on-the-wire
- * size stays small (~0.06 MB/s) for the P2P network. Must be called on the main
- * thread — media3 Transformer requires a Looper.
+ * [SIZE]x[SIZE], re-encoding video (H.264) and audio (AAC) to keep the
+ * on-the-wire size small for the P2P network. Must be called on the main thread —
+ * media3 Transformer requires a Looper.
+ *
+ * [AUDIO_BITRATE] is honoured: `DefaultEncoderFactory` writes it straight to the
+ * encoder's `MediaFormat`, and real takes measure within 1% of it.
+ *
+ * [VIDEO_BITRATE] is only honoured **above a floor proportional to
+ * `width * height * frameRate`** — `DefaultEncoderFactory` clamps the request up
+ * into the encoder's supported range (`Range.clamp`), so below that floor this
+ * constant does nothing at all. Verified by reading the encoder's actual
+ * `coded.bitrate.value`:
+ *
+ *   480²: request 500_000   -> encoder configured 691_200    (clamped up)
+ *   480²: request 2_000_000 -> encoder configured 2_000_000  (honoured)
+ *   320²: request 500_000   -> encoder configured 500_000    (honoured)
+ *
+ * The floor is device-specific: on real hardware 480²@30fps floors around
+ * ~965 kbps, so requesting 500_000 and 200_000 both produced ~952 kbps output —
+ * a 0.24% spread across a 2.5x swing in the request. `setEnableFallback(false)`
+ * does not help either; both branches of that flag read the same resolved
+ * settings. Don't re-litigate this by tuning the constant alone.
+ *
+ * Hence [SIZE] and [VideoMessageRecorder.CAPTURE_FPS] are the levers that
+ * actually move a take's size, and they are chosen together: 480²@30fps cost
+ * ~0.15 MB/s, so the 60 s maximum landed near 9 MB and blew past the receiver's
+ * default 5 MiB auto-download cap. 384²@24fps drops the floor ~49% (0.64 * 0.8),
+ * putting the 60 s worst case near 4.8 MB — inside the cap, so long takes arrive
+ * without a tap.
  */
 object VideoMessageTranscoder {
 
     private const val TAG = "VideoMsgTranscoder"
-    const val SIZE = 480
-    const val VIDEO_BITRATE = 500_000
+    const val SIZE = 384
+    const val VIDEO_BITRATE = 350_000
+    const val AUDIO_BITRATE = 64_000
 
     // Black-intro probe tuning. Front-camera takes open with a few dark frames
     // while the sensor warms up; we scan from the start in STEP_MS steps up to
@@ -92,6 +120,15 @@ object VideoMessageTranscoder {
                         MediaCodecInfo.CodecProfileLevel.AVCProfileBaseline,
                         MediaCodecInfo.CodecProfileLevel.AVCLevel4
                     )
+                    .build()
+            )
+            // Left unpinned, the audio track uses whatever the encoder defaults
+            // to, so a take's total size isn't predictable from VIDEO_BITRATE
+            // alone — and a 60 s take could drift over the receiver's
+            // auto-download cap, silently falling back to a download button.
+            .setRequestedAudioEncoderSettings(
+                AudioEncoderSettings.Builder()
+                    .setBitrate(AUDIO_BITRATE)
                     .build()
             )
             .build()

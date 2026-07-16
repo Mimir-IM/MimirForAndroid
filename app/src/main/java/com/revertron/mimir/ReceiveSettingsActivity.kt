@@ -55,13 +55,13 @@ class ReceiveSettingsActivity : BaseActivity(), SettingsAdapter.Listener {
         when (id) {
             R.string.accept_messages_from -> showAcceptMessagesDialog()
             R.string.auto_download_contacts -> {
-                showAutoDownloadDialog(SettingsData.KEY_AUTO_DOWNLOAD_CONTACTS, R.string.auto_download_contacts, "5242880")
+                showAutoDownloadDialog(SettingsData.KEY_AUTO_DOWNLOAD_CONTACTS, R.string.auto_download_contacts, SettingsData.DEFAULT_AUTO_DOWNLOAD_CONTACTS)
             }
             R.string.auto_download_others -> {
-                showAutoDownloadDialog(SettingsData.KEY_AUTO_DOWNLOAD_OTHERS, R.string.auto_download_others, "0")
+                showAutoDownloadDialog(SettingsData.KEY_AUTO_DOWNLOAD_OTHERS, R.string.auto_download_others, SettingsData.DEFAULT_AUTO_DOWNLOAD_OTHERS)
             }
             R.string.auto_download_groups -> {
-                showAutoDownloadDialog(SettingsData.KEY_AUTO_DOWNLOAD_GROUPS, R.string.auto_download_groups, "5242880")
+                showAutoDownloadDialog(SettingsData.KEY_AUTO_DOWNLOAD_GROUPS, R.string.auto_download_groups, SettingsData.DEFAULT_AUTO_DOWNLOAD_GROUPS)
             }
         }
     }
@@ -86,6 +86,11 @@ class ReceiveSettingsActivity : BaseActivity(), SettingsAdapter.Listener {
                     putString(prefKey, values[which])
                     commit()
                 }
+                // Push the new caps through to Rust immediately. Without this
+                // the choice would only take effect after the service restarts
+                // and ConnectionService re-reads the prefs.
+                val (contacts, others, groups) = SettingsData.autoDownloadCaps(this)
+                App.app.mimirApp?.setAutoDownload(contacts, others, groups)
                 dialog.dismiss()
                 refreshList()
             }

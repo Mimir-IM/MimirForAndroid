@@ -99,6 +99,43 @@ internal open class ForeignBytes : Structure() {
 
     class ByValue : ForeignBytes(), Structure.ByValue
 }
+
+// Converter for `&[u8]` / `[ByRef] bytes` arguments.
+//
+// Only `lower` is valid — zero-copy byte buffers only flow foreign -> Rust,
+// and only in argument position. `lift`, `read`, `write`, and
+// `allocationSize` have no sound implementation here and all panic at
+// runtime. The `FfiConverter` interface is implemented so that the
+// compiler enforces the full method set (rather than relying on eyeball).
+//
+// The provided `ByteBuffer` MUST be direct — only direct buffers have a
+// stable native address that JNA can expose via `getDirectBufferPointer`.
+// The returned `ForeignBytes.ByValue` is only valid for the duration of
+// the FFI call; the Rust side treats it as a borrow.
+internal object FfiConverterByRefBytes : FfiConverter<java.nio.ByteBuffer, ForeignBytes.ByValue> {
+    override fun lower(value: java.nio.ByteBuffer): ForeignBytes.ByValue {
+        require(value.isDirect) { "UniFFI zero-copy &[u8] requires a direct ByteBuffer. Use ByteBuffer.allocateDirect()." }
+        val remaining = value.remaining()
+        val fb = ForeignBytes.ByValue()
+        fb.len = remaining
+        // Zero-length direct buffers: skip getDirectBufferPointer (platform-variable behavior)
+        // and pass null. The Rust side treats (null, 0) as &[].
+        fb.data = if (remaining == 0) null else com.sun.jna.Native.getDirectBufferPointer(value)
+        return fb
+    }
+
+    override fun lift(value: ForeignBytes.ByValue): java.nio.ByteBuffer =
+        error("ByRef bytes cannot be lifted: zero-copy &[u8] only flows foreign->Rust")
+
+    override fun read(buf: java.nio.ByteBuffer): java.nio.ByteBuffer =
+        error("ByRef bytes cannot be read from a buffer: zero-copy &[u8] is only supported in argument position, not nested in records/options/etc.")
+
+    override fun write(value: java.nio.ByteBuffer, buf: java.nio.ByteBuffer): Unit =
+        error("ByRef bytes cannot be written to a buffer: zero-copy &[u8] is only supported in argument position, not nested in records/options/etc.")
+
+    override fun allocationSize(value: java.nio.ByteBuffer): ULong =
+        error("ByRef bytes have no RustBuffer allocation size: zero-copy &[u8] is only supported in argument position, not nested in records/options/etc.")
+}
 /**
  * The FfiConverter interface handles converter types to and from the FFI
  *
@@ -845,409 +882,411 @@ internal object IntegrityCheckingUniffiLib {
         uniffiCheckApiChecksums(this)
     }
     external fun uniffi_mimir_checksum_func_decrypt_message(
-): Short
-external fun uniffi_mimir_checksum_func_decrypt_shared_key(
-): Short
-external fun uniffi_mimir_checksum_func_default_config(
-): Short
-external fun uniffi_mimir_checksum_func_encrypt_message(
-): Short
-external fun uniffi_mimir_checksum_func_encrypt_shared_key(
-): Short
-external fun uniffi_mimir_checksum_func_generate_keypair(
-): Short
-external fun uniffi_mimir_checksum_func_generate_shared_key(
-): Short
-external fun uniffi_mimir_checksum_func_keypair_from_seed(
-): Short
-external fun uniffi_mimir_checksum_func_load_config(
-): Short
-external fun uniffi_mimir_checksum_func_parse_system_message(
-): Short
-external fun uniffi_mimir_checksum_func_save_config(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_accept_contact_request(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_accept_group_invite(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_add_contact(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_add_contact_request(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_add_group_message(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_add_local_message(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_add_message(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_announce_to_trackers(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_answer_call(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_backup_to(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_ban_member(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_block_contact(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_change_group_message_guid(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_change_member_role(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_check_group_message_exists(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_checkpoint(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_cleanup_old_drafts(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_clear_contact_history(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_clear_group_chat_history(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_close_all_connections(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_connect_to_contact(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_create_group(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_create_group_call(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_delete_contact_request(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_delete_draft(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_delete_group(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_delete_group_chat(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_delete_group_message(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_delete_group_message_by_guid(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_delete_invite(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_delete_member(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_delete_message(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_disconnect_contact(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_download_group_file(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_download_sibling_file(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_ephemeral_key(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_fix_corrupted_group_messages(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_generate_guid(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_account(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_account_updated_at(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_all_file_items(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_blocked_contacts(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_contact(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_contact_by_pubkey(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_contact_flags(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_contact_id(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_contact_requests(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_contact_update_time(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_contacts(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_contacts_with_unsent(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_draft(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_first_unread_group_message_id(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_first_unread_id(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_first_unseen_group_reaction(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_first_unseen_reaction(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_group_chat(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_group_chat_status(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_group_chats(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_group_message(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_group_message_by_guid(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_group_messages(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_group_unseen_reactions_count(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_known_mediators(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_last_group_message(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_last_message(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_latest_member_update(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_max_server_msg_id(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_member_count(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_member_info(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_member_nickname(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_member_pubkey(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_members(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_message(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_message_by_guid(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_messages(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_online_member_count(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_peer_addresses(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_peers_json(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_pending_invites(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_reactions_for_group_message(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_reactions_for_message(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_undelivered_group_messages(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_unread_count(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_unseen_reactions_count(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_unsent_messages(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_user_group_reaction(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_get_user_reaction(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_hangup_call_with(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_invite_to_group(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_is_contact_blocked(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_is_contact_muted(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_is_member_online(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_join_group_call(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_leave_group(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_leave_group_call(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_mark_all_group_read(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_mark_all_read(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_mark_group_reaction_as_seen(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_mark_group_reactions_as_seen_for_message(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_mark_reaction_as_seen(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_mark_reactions_as_seen_for_message(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_migrate_from_android(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_public_key(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_regenerate_client_id(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_remove_contact(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_remove_expired_addresses(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_rename_contact(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_request_file(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_reset_group_unread(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_retry_peers_now(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_save_draft(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_save_group_chat(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_save_group_invite(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_save_peer_address(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_send_call_packet(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_send_contact_message(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_send_contact_request(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_send_contact_response(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_send_group_call_audio(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_send_group_chat_message(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_send_group_message(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_send_message(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_set_accept_only_from_contacts(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_set_contact_muted(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_set_group_chat_muted(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_set_group_chat_read_only(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_set_group_message_delivered(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_set_group_message_read(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_set_message_delivered(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_set_message_read(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_set_network_online(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_set_priority(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_set_ygg_peers(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_start(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_start_call(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_stop(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_subscribe_to_chat(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_unblock_contact(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_update_account_avatar(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_update_account_info(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_update_account_name(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_update_contact_avatar(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_update_contact_info(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_update_group_chat_avatar(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_update_group_chat_description(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_update_group_chat_name(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_update_group_info(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_update_group_message_data(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_update_group_message_server_id(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_update_invite_status(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_update_member_info(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_update_member_online(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_update_members_bulk(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_update_message_data(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_update_network_interfaces(
-): Short
-external fun uniffi_mimir_checksum_method_mimirapp_wait_for_peer_info(
-): Short
-external fun uniffi_mimir_checksum_constructor_mimirapp_open(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_connectivity_changed(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_message_received(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_message_delivered(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_contact_connected(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_contact_disconnected(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_group_message_received(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_group_message_deleted(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_group_message_delivered(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_outgoing_message_stored(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_messages_synced(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_draft_synced(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_group_chat_status(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_group_invite_received(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_group_members_changed(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_group_member_online(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_mediator_authenticated(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_mediator_disconnected(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_incoming_call(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_call_status_changed(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_call_packet(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_group_call_joined(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_group_call_participants(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_group_call_participant_event(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_group_call_audio(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_group_call_error(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_group_call_disconnected(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_file_progress(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_file_received(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_file_downloaded(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_contact_request_received(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_contact_response(
-): Short
-external fun uniffi_mimir_checksum_method_appeventlistener_on_tracker_announce(
-): Short
-external fun ffi_mimir_uniffi_contract_version(
-): Int
+    ): Int
+    external fun uniffi_mimir_checksum_func_decrypt_shared_key(
+    ): Int
+    external fun uniffi_mimir_checksum_func_default_config(
+    ): Int
+    external fun uniffi_mimir_checksum_func_encrypt_message(
+    ): Int
+    external fun uniffi_mimir_checksum_func_encrypt_shared_key(
+    ): Int
+    external fun uniffi_mimir_checksum_func_generate_keypair(
+    ): Int
+    external fun uniffi_mimir_checksum_func_generate_shared_key(
+    ): Int
+    external fun uniffi_mimir_checksum_func_keypair_from_seed(
+    ): Int
+    external fun uniffi_mimir_checksum_func_load_config(
+    ): Int
+    external fun uniffi_mimir_checksum_func_parse_system_message(
+    ): Int
+    external fun uniffi_mimir_checksum_func_save_config(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_accept_contact_request(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_accept_group_invite(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_add_contact(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_add_contact_request(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_add_group_message(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_add_local_message(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_add_message(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_announce_to_trackers(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_answer_call(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_backup_to(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_ban_member(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_block_contact(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_change_group_message_guid(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_change_member_role(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_check_group_message_exists(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_checkpoint(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_cleanup_old_drafts(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_clear_contact_history(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_clear_group_chat_history(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_close_all_connections(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_connect_to_contact(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_create_group(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_create_group_call(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_delete_contact_request(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_delete_draft(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_delete_group(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_delete_group_chat(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_delete_group_message(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_delete_group_message_by_guid(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_delete_invite(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_delete_member(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_delete_message(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_disconnect_contact(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_download_group_file(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_download_sibling_file(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_ephemeral_key(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_fix_corrupted_group_messages(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_generate_guid(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_account(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_account_updated_at(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_all_file_items(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_blocked_contacts(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_contact(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_contact_by_pubkey(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_contact_flags(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_contact_id(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_contact_requests(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_contact_update_time(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_contacts(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_contacts_with_unsent(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_draft(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_first_unread_group_message_id(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_first_unread_id(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_first_unseen_group_reaction(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_first_unseen_reaction(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_group_chat(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_group_chat_status(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_group_chats(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_group_message(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_group_message_by_guid(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_group_messages(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_group_unseen_reactions_count(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_known_mediators(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_last_group_message(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_last_message(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_latest_member_update(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_max_server_msg_id(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_member_count(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_member_info(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_member_nickname(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_member_pubkey(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_members(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_message(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_message_by_guid(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_messages(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_online_member_count(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_peer_addresses(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_peers_json(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_pending_invites(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_reactions_for_group_message(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_reactions_for_message(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_undelivered_group_messages(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_unread_count(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_unseen_reactions_count(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_unsent_messages(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_user_group_reaction(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_user_reaction(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_hangup_call_with(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_invite_to_group(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_is_contact_blocked(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_is_contact_muted(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_is_member_online(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_join_group_call(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_leave_group(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_leave_group_call(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_mark_all_group_read(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_mark_all_read(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_mark_group_reaction_as_seen(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_mark_group_reactions_as_seen_for_message(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_mark_reaction_as_seen(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_mark_reactions_as_seen_for_message(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_migrate_from_android(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_public_key(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_regenerate_client_id(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_remove_contact(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_remove_expired_addresses(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_rename_contact(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_request_file(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_reset_group_unread(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_retry_peers_now(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_save_draft(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_save_group_chat(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_save_group_invite(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_save_peer_address(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_send_call_packet(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_send_contact_message(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_send_contact_request(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_send_contact_response(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_send_group_call_audio(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_send_group_chat_message(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_send_group_message(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_send_message(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_set_accept_only_from_contacts(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_set_auto_download(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_set_contact_muted(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_set_group_chat_muted(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_set_group_chat_read_only(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_set_group_message_delivered(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_set_group_message_read(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_set_message_delivered(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_set_message_read(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_set_network_online(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_set_priority(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_set_ygg_peers(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_start(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_start_call(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_stop(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_subscribe_to_chat(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_unblock_contact(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_update_account_avatar(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_update_account_info(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_update_account_name(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_update_contact_avatar(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_update_contact_info(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_update_group_chat_avatar(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_update_group_chat_description(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_update_group_chat_name(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_update_group_info(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_update_group_message_data(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_update_group_message_server_id(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_update_invite_status(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_update_member_info(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_update_member_online(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_update_members_bulk(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_update_message_data(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_update_network_interfaces(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_wait_for_peer_info(
+    ): Int
+    external fun uniffi_mimir_checksum_constructor_mimirapp_open(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_connectivity_changed(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_message_received(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_message_delivered(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_contact_connected(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_contact_disconnected(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_group_message_received(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_group_message_deleted(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_group_message_delivered(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_outgoing_message_stored(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_messages_synced(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_draft_synced(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_group_chat_status(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_group_invite_received(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_group_members_changed(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_group_member_online(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_mediator_authenticated(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_mediator_disconnected(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_incoming_call(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_call_status_changed(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_call_packet(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_group_call_joined(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_group_call_participants(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_group_call_participant_event(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_group_call_audio(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_group_call_error(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_group_call_disconnected(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_file_progress(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_file_received(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_file_downloaded(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_contact_request_received(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_contact_response(
+    ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_tracker_announce(
+    ): Int
+    external fun ffi_mimir_uniffi_contract_version(
+    ): Int
 
-    
+        
 }
 
 internal object UniffiLib {
@@ -1264,453 +1303,455 @@ internal object UniffiLib {
         
     }
     external fun uniffi_mimir_fn_clone_mimirapp(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-external fun uniffi_mimir_fn_free_mimirapp(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_constructor_mimirapp_open(`dataDir`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-external fun uniffi_mimir_fn_method_mimirapp_accept_contact_request(`ptr`: Long,`requestId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-external fun uniffi_mimir_fn_method_mimirapp_accept_group_invite(`ptr`: Long,`inviteId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_add_contact(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-external fun uniffi_mimir_fn_method_mimirapp_add_contact_request(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,`nickname`: RustBuffer.ByValue,`info`: RustBuffer.ByValue,`avatarBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-external fun uniffi_mimir_fn_method_mimirapp_add_group_message(`ptr`: Long,`chatId`: Long,`serverMsgId`: Long,`guid`: Long,`authorPubkey`: RustBuffer.ByValue,`sendTime`: Long,`msgType`: Int,`system`: Byte,`data`: RustBuffer.ByValue,`replyTo`: Long,`fromSync`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-external fun uniffi_mimir_fn_method_mimirapp_add_local_message(`ptr`: Long,`contactId`: Long,`guid`: Long,`replyTo`: Long,`incoming`: Byte,`delivered`: Byte,`sendTime`: Long,`editTime`: Long,`msgType`: Int,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-external fun uniffi_mimir_fn_method_mimirapp_add_message(`ptr`: Long,`contactPubkey`: RustBuffer.ByValue,`guid`: Long,`replyTo`: Long,`incoming`: Byte,`delivered`: Byte,`sendTime`: Long,`editTime`: Long,`msgType`: Int,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-external fun uniffi_mimir_fn_method_mimirapp_announce_to_trackers(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_answer_call(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`accept`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_backup_to(`ptr`: Long,`destPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_ban_member(`ptr`: Long,`chatId`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_block_contact(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_change_group_message_guid(`ptr`: Long,`chatId`: Long,`oldGuid`: Long,`newGuid`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_change_member_role(`ptr`: Long,`chatId`: Long,`pubkey`: RustBuffer.ByValue,`permissions`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_check_group_message_exists(`ptr`: Long,`chatId`: Long,`guid`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Byte
-external fun uniffi_mimir_fn_method_mimirapp_checkpoint(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_cleanup_old_drafts(`ptr`: Long,`maxAgeDays`: Int,uniffi_out_err: UniffiRustCallStatus, 
-): Int
-external fun uniffi_mimir_fn_method_mimirapp_clear_contact_history(`ptr`: Long,`contactId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_clear_group_chat_history(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_close_all_connections(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_connect_to_contact(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_create_group(`ptr`: Long,`name`: RustBuffer.ByValue,`description`: RustBuffer.ByValue,`avatar`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-external fun uniffi_mimir_fn_method_mimirapp_create_group_call(`ptr`: Long,`callMediatorPubkey`: RustBuffer.ByValue,`mode`: Byte,`displayName`: RustBuffer.ByValue,`audioConfig`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_delete_contact_request(`ptr`: Long,`requestId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_delete_draft(`ptr`: Long,`chatType`: Int,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_delete_group(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_delete_group_chat(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_delete_group_message(`ptr`: Long,`chatId`: Long,`guid`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_delete_group_message_by_guid(`ptr`: Long,`chatId`: Long,`guid`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_delete_invite(`ptr`: Long,`inviteId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_delete_member(`ptr`: Long,`chatId`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_delete_message(`ptr`: Long,`id`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_disconnect_contact(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_download_group_file(`ptr`: Long,`chatId`: Long,`guid`: Long,`destPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_download_sibling_file(`ptr`: Long,`contactId`: Long,`guid`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_ephemeral_key(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_fix_corrupted_group_messages(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_generate_guid(`ptr`: Long,`time`: Long,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-external fun uniffi_mimir_fn_method_mimirapp_get_account(`ptr`: Long,`id`: Int,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_account_updated_at(`ptr`: Long,`id`: Int,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-external fun uniffi_mimir_fn_method_mimirapp_get_all_file_items(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_blocked_contacts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_contact(`ptr`: Long,`id`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_contact_by_pubkey(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_contact_flags(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Int
-external fun uniffi_mimir_fn_method_mimirapp_get_contact_id(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-external fun uniffi_mimir_fn_method_mimirapp_get_contact_requests(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_contact_update_time(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-external fun uniffi_mimir_fn_method_mimirapp_get_contacts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_contacts_with_unsent(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_draft(`ptr`: Long,`chatType`: Int,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_first_unread_group_message_id(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_first_unread_id(`ptr`: Long,`contactId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_first_unseen_group_reaction(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_first_unseen_reaction(`ptr`: Long,`contactId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_group_chat(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_group_chat_status(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_group_chats(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_group_message(`ptr`: Long,`chatId`: Long,`id`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_group_message_by_guid(`ptr`: Long,`chatId`: Long,`guid`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_group_messages(`ptr`: Long,`chatId`: Long,`beforeId`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_group_unseen_reactions_count(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Int
-external fun uniffi_mimir_fn_method_mimirapp_get_known_mediators(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_last_group_message(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_last_message(`ptr`: Long,`contactId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_latest_member_update(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-external fun uniffi_mimir_fn_method_mimirapp_get_max_server_msg_id(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-external fun uniffi_mimir_fn_method_mimirapp_get_member_count(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Int
-external fun uniffi_mimir_fn_method_mimirapp_get_member_info(`ptr`: Long,`chatId`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_member_nickname(`ptr`: Long,`chatId`: Long,`memberId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_member_pubkey(`ptr`: Long,`chatId`: Long,`memberId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_members(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_message(`ptr`: Long,`id`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_message_by_guid(`ptr`: Long,`guid`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_messages(`ptr`: Long,`contactId`: Long,`beforeId`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_online_member_count(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Int
-external fun uniffi_mimir_fn_method_mimirapp_get_peer_addresses(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_peers_json(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_pending_invites(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_reactions_for_group_message(`ptr`: Long,`chatId`: Long,`targetGuid`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_reactions_for_message(`ptr`: Long,`contactId`: Long,`targetGuid`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_undelivered_group_messages(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_unread_count(`ptr`: Long,`contactId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Int
-external fun uniffi_mimir_fn_method_mimirapp_get_unseen_reactions_count(`ptr`: Long,`contactId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Int
-external fun uniffi_mimir_fn_method_mimirapp_get_unsent_messages(`ptr`: Long,`contactPubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_user_group_reaction(`ptr`: Long,`chatId`: Long,`targetGuid`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_get_user_reaction(`ptr`: Long,`contactId`: Long,`targetGuid`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_hangup_call_with(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_invite_to_group(`ptr`: Long,`chatId`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_is_contact_blocked(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Byte
-external fun uniffi_mimir_fn_method_mimirapp_is_contact_muted(`ptr`: Long,`id`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Byte
-external fun uniffi_mimir_fn_method_mimirapp_is_member_online(`ptr`: Long,`chatId`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Byte
-external fun uniffi_mimir_fn_method_mimirapp_join_group_call(`ptr`: Long,`callMediatorPubkey`: RustBuffer.ByValue,`sessionId`: RustBuffer.ByValue,`sessionKey`: RustBuffer.ByValue,`displayName`: RustBuffer.ByValue,`audioConfig`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_leave_group(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_leave_group_call(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_mark_all_group_read(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_mark_all_read(`ptr`: Long,`contactId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_mark_group_reaction_as_seen(`ptr`: Long,`chatId`: Long,`reactionGuid`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_mark_group_reactions_as_seen_for_message(`ptr`: Long,`chatId`: Long,`targetGuid`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Int
-external fun uniffi_mimir_fn_method_mimirapp_mark_reaction_as_seen(`ptr`: Long,`contactId`: Long,`reactionGuid`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_mark_reactions_as_seen_for_message(`ptr`: Long,`contactId`: Long,`targetGuid`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Int
-external fun uniffi_mimir_fn_method_mimirapp_migrate_from_android(`ptr`: Long,`oldDbPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Byte
-external fun uniffi_mimir_fn_method_mimirapp_public_key(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_regenerate_client_id(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_remove_contact(`ptr`: Long,`id`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_remove_expired_addresses(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Int
-external fun uniffi_mimir_fn_method_mimirapp_rename_contact(`ptr`: Long,`id`: Long,`name`: RustBuffer.ByValue,`isLocalRename`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_request_file(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`guid`: Long,`name`: RustBuffer.ByValue,`hash`: RustBuffer.ByValue,`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_reset_group_unread(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_retry_peers_now(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_save_draft(`ptr`: Long,`chatType`: Int,`chatId`: Long,`text`: RustBuffer.ByValue,`mediaUri`: RustBuffer.ByValue,`mediaType`: Int,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_save_group_chat(`ptr`: Long,`chatId`: Long,`name`: RustBuffer.ByValue,`description`: RustBuffer.ByValue,`avatarBytes`: RustBuffer.ByValue,`mediatorPubkey`: RustBuffer.ByValue,`ownerPubkey`: RustBuffer.ByValue,`sharedKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_save_group_invite(`ptr`: Long,`chatId`: Long,`inviteId`: Long,`fromPubkey`: RustBuffer.ByValue,`timestamp`: Long,`name`: RustBuffer.ByValue,`description`: RustBuffer.ByValue,`avatarBytes`: RustBuffer.ByValue,`encryptedData`: RustBuffer.ByValue,`mediatorPubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-external fun uniffi_mimir_fn_method_mimirapp_save_peer_address(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`address`: RustBuffer.ByValue,`port`: Int,`clientId`: Int,`priority`: Int,`expiration`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_send_call_packet(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_send_contact_message(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`replyTo`: Long,`text`: RustBuffer.ByValue,`attachment`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-external fun uniffi_mimir_fn_method_mimirapp_send_contact_request(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_send_contact_response(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`accepted`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_send_group_call_audio(`ptr`: Long,`aacFrame`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_send_group_chat_message(`ptr`: Long,`chatId`: Long,`replyTo`: Long,`text`: RustBuffer.ByValue,`attachment`: RustBuffer.ByValue,`fileServerPubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-external fun uniffi_mimir_fn_method_mimirapp_send_group_message(`ptr`: Long,`chatId`: Long,`guid`: Long,`replyTo`: Long,`sendTime`: Long,`msgType`: Int,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-external fun uniffi_mimir_fn_method_mimirapp_send_message(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`guid`: Long,`replyTo`: Long,`sendTime`: Long,`msgType`: Int,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_set_accept_only_from_contacts(`ptr`: Long,`onlyContacts`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_set_contact_muted(`ptr`: Long,`id`: Long,`muted`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_set_group_chat_muted(`ptr`: Long,`chatId`: Long,`muted`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_set_group_chat_read_only(`ptr`: Long,`chatId`: Long,`readOnly`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_set_group_message_delivered(`ptr`: Long,`chatId`: Long,`guid`: Long,`delivered`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_set_group_message_read(`ptr`: Long,`chatId`: Long,`id`: Long,`read`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_set_message_delivered(`ptr`: Long,`contactPubkey`: RustBuffer.ByValue,`guid`: Long,`delivered`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_set_message_read(`ptr`: Long,`contactId`: Long,`messageId`: Long,`read`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_set_network_online(`ptr`: Long,`online`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_set_priority(`ptr`: Long,`priority`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_set_ygg_peers(`ptr`: Long,`peers`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_start(`ptr`: Long,`config`: RustBuffer.ByValue,`eventListener`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_start_call(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_stop(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_subscribe_to_chat(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_unblock_contact(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_update_account_avatar(`ptr`: Long,`id`: Int,`avatarBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_update_account_info(`ptr`: Long,`id`: Int,`info`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_update_account_name(`ptr`: Long,`id`: Int,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_update_contact_avatar(`ptr`: Long,`id`: Long,`avatarBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_update_contact_info(`ptr`: Long,`id`: Long,`info`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_update_group_chat_avatar(`ptr`: Long,`chatId`: Long,`avatarBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_update_group_chat_description(`ptr`: Long,`chatId`: Long,`description`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_update_group_chat_name(`ptr`: Long,`chatId`: Long,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_update_group_info(`ptr`: Long,`chatId`: Long,`name`: RustBuffer.ByValue,`description`: RustBuffer.ByValue,`avatar`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_update_group_message_data(`ptr`: Long,`chatId`: Long,`guid`: Long,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_update_group_message_server_id(`ptr`: Long,`chatId`: Long,`guid`: Long,`serverMsgId`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_update_invite_status(`ptr`: Long,`inviteId`: Long,`status`: Int,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_update_member_info(`ptr`: Long,`chatId`: Long,`pubkey`: RustBuffer.ByValue,`nickname`: RustBuffer.ByValue,`info`: RustBuffer.ByValue,`avatarBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_method_mimirapp_update_member_online(`ptr`: Long,`chatId`: Long,`pubkey`: RustBuffer.ByValue,`online`: Byte,`lastSeen`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_update_members_bulk(`ptr`: Long,`chatId`: Long,`members`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_update_message_data(`ptr`: Long,`guid`: Long,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_update_network_interfaces(`ptr`: Long,`interfaces`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_mimir_fn_method_mimirapp_wait_for_peer_info(`ptr`: Long,`timeoutMs`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_init_callback_vtable_appeventlistener(`vtable`: UniffiVTableCallbackInterfaceAppEventListener,
-): Unit
-external fun uniffi_mimir_fn_func_decrypt_message(`encrypted`: RustBuffer.ByValue,`sharedKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_func_decrypt_shared_key(`encrypted`: RustBuffer.ByValue,`seed`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_func_default_config(uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_func_encrypt_message(`plaintext`: RustBuffer.ByValue,`sharedKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_func_encrypt_shared_key(`sharedKey`: RustBuffer.ByValue,`recipientEd25519Pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_func_generate_keypair(uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_func_generate_shared_key(uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_func_keypair_from_seed(`seed`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_func_load_config(`dataDir`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_func_parse_system_message(`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun uniffi_mimir_fn_func_save_config(`dataDir`: RustBuffer.ByValue,`config`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun ffi_mimir_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun ffi_mimir_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun ffi_mimir_rustbuffer_free(`buf`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun ffi_mimir_rustbuffer_reserve(`buf`: RustBuffer.ByValue,`additional`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun ffi_mimir_rust_future_poll_u8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-external fun ffi_mimir_rust_future_cancel_u8(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_free_u8(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_complete_u8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Byte
-external fun ffi_mimir_rust_future_poll_i8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-external fun ffi_mimir_rust_future_cancel_i8(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_free_i8(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_complete_i8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Byte
-external fun ffi_mimir_rust_future_poll_u16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-external fun ffi_mimir_rust_future_cancel_u16(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_free_u16(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_complete_u16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Short
-external fun ffi_mimir_rust_future_poll_i16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-external fun ffi_mimir_rust_future_cancel_i16(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_free_i16(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_complete_i16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Short
-external fun ffi_mimir_rust_future_poll_u32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-external fun ffi_mimir_rust_future_cancel_u32(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_free_u32(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_complete_u32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Int
-external fun ffi_mimir_rust_future_poll_i32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-external fun ffi_mimir_rust_future_cancel_i32(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_free_i32(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_complete_i32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Int
-external fun ffi_mimir_rust_future_poll_u64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-external fun ffi_mimir_rust_future_cancel_u64(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_free_u64(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_complete_u64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-external fun ffi_mimir_rust_future_poll_i64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-external fun ffi_mimir_rust_future_cancel_i64(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_free_i64(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_complete_i64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-external fun ffi_mimir_rust_future_poll_f32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-external fun ffi_mimir_rust_future_cancel_f32(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_free_f32(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_complete_f32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Float
-external fun ffi_mimir_rust_future_poll_f64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-external fun ffi_mimir_rust_future_cancel_f64(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_free_f64(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_complete_f64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Double
-external fun ffi_mimir_rust_future_poll_rust_buffer(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-external fun ffi_mimir_rust_future_cancel_rust_buffer(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_free_rust_buffer(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_complete_rust_buffer(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-external fun ffi_mimir_rust_future_poll_void(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-external fun ffi_mimir_rust_future_cancel_void(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_free_void(`handle`: Long,
-): Unit
-external fun ffi_mimir_rust_future_complete_void(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
+    ): Long
+    external fun uniffi_mimir_fn_free_mimirapp(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_constructor_mimirapp_open(`dataDir`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_mimir_fn_method_mimirapp_accept_contact_request(`ptr`: Long,`requestId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_mimir_fn_method_mimirapp_accept_group_invite(`ptr`: Long,`inviteId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_add_contact(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_mimir_fn_method_mimirapp_add_contact_request(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,`nickname`: RustBuffer.ByValue,`info`: RustBuffer.ByValue,`avatarBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_mimir_fn_method_mimirapp_add_group_message(`ptr`: Long,`chatId`: Long,`serverMsgId`: Long,`guid`: Long,`authorPubkey`: RustBuffer.ByValue,`sendTime`: Long,`msgType`: Int,`system`: Byte,`data`: RustBuffer.ByValue,`replyTo`: Long,`fromSync`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_mimir_fn_method_mimirapp_add_local_message(`ptr`: Long,`contactId`: Long,`guid`: Long,`replyTo`: Long,`incoming`: Byte,`delivered`: Byte,`sendTime`: Long,`editTime`: Long,`msgType`: Int,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_mimir_fn_method_mimirapp_add_message(`ptr`: Long,`contactPubkey`: RustBuffer.ByValue,`guid`: Long,`replyTo`: Long,`incoming`: Byte,`delivered`: Byte,`sendTime`: Long,`editTime`: Long,`msgType`: Int,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_mimir_fn_method_mimirapp_announce_to_trackers(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_answer_call(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`accept`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_backup_to(`ptr`: Long,`destPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_ban_member(`ptr`: Long,`chatId`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_block_contact(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_change_group_message_guid(`ptr`: Long,`chatId`: Long,`oldGuid`: Long,`newGuid`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_change_member_role(`ptr`: Long,`chatId`: Long,`pubkey`: RustBuffer.ByValue,`permissions`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_check_group_message_exists(`ptr`: Long,`chatId`: Long,`guid`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
+    external fun uniffi_mimir_fn_method_mimirapp_checkpoint(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_cleanup_old_drafts(`ptr`: Long,`maxAgeDays`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
+    external fun uniffi_mimir_fn_method_mimirapp_clear_contact_history(`ptr`: Long,`contactId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_clear_group_chat_history(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_close_all_connections(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_connect_to_contact(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_create_group(`ptr`: Long,`name`: RustBuffer.ByValue,`description`: RustBuffer.ByValue,`avatar`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_mimir_fn_method_mimirapp_create_group_call(`ptr`: Long,`callMediatorPubkey`: RustBuffer.ByValue,`mode`: Byte,`displayName`: RustBuffer.ByValue,`audioConfig`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_delete_contact_request(`ptr`: Long,`requestId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_delete_draft(`ptr`: Long,`chatType`: Int,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_delete_group(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_delete_group_chat(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_delete_group_message(`ptr`: Long,`chatId`: Long,`guid`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_delete_group_message_by_guid(`ptr`: Long,`chatId`: Long,`guid`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_delete_invite(`ptr`: Long,`inviteId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_delete_member(`ptr`: Long,`chatId`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_delete_message(`ptr`: Long,`id`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_disconnect_contact(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_download_group_file(`ptr`: Long,`chatId`: Long,`guid`: Long,`destPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_download_sibling_file(`ptr`: Long,`contactId`: Long,`guid`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_ephemeral_key(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_fix_corrupted_group_messages(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_generate_guid(`ptr`: Long,`time`: Long,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_mimir_fn_method_mimirapp_get_account(`ptr`: Long,`id`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_account_updated_at(`ptr`: Long,`id`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_mimir_fn_method_mimirapp_get_all_file_items(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_blocked_contacts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_contact(`ptr`: Long,`id`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_contact_by_pubkey(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_contact_flags(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
+    external fun uniffi_mimir_fn_method_mimirapp_get_contact_id(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_mimir_fn_method_mimirapp_get_contact_requests(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_contact_update_time(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_mimir_fn_method_mimirapp_get_contacts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_contacts_with_unsent(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_draft(`ptr`: Long,`chatType`: Int,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_first_unread_group_message_id(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_first_unread_id(`ptr`: Long,`contactId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_first_unseen_group_reaction(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_first_unseen_reaction(`ptr`: Long,`contactId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_group_chat(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_group_chat_status(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_group_chats(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_group_message(`ptr`: Long,`chatId`: Long,`id`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_group_message_by_guid(`ptr`: Long,`chatId`: Long,`guid`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_group_messages(`ptr`: Long,`chatId`: Long,`beforeId`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_group_unseen_reactions_count(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
+    external fun uniffi_mimir_fn_method_mimirapp_get_known_mediators(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_last_group_message(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_last_message(`ptr`: Long,`contactId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_latest_member_update(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_mimir_fn_method_mimirapp_get_max_server_msg_id(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_mimir_fn_method_mimirapp_get_member_count(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
+    external fun uniffi_mimir_fn_method_mimirapp_get_member_info(`ptr`: Long,`chatId`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_member_nickname(`ptr`: Long,`chatId`: Long,`memberId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_member_pubkey(`ptr`: Long,`chatId`: Long,`memberId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_members(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_message(`ptr`: Long,`id`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_message_by_guid(`ptr`: Long,`guid`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_messages(`ptr`: Long,`contactId`: Long,`beforeId`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_online_member_count(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
+    external fun uniffi_mimir_fn_method_mimirapp_get_peer_addresses(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_peers_json(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_pending_invites(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_reactions_for_group_message(`ptr`: Long,`chatId`: Long,`targetGuid`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_reactions_for_message(`ptr`: Long,`contactId`: Long,`targetGuid`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_undelivered_group_messages(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_unread_count(`ptr`: Long,`contactId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
+    external fun uniffi_mimir_fn_method_mimirapp_get_unseen_reactions_count(`ptr`: Long,`contactId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
+    external fun uniffi_mimir_fn_method_mimirapp_get_unsent_messages(`ptr`: Long,`contactPubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_user_group_reaction(`ptr`: Long,`chatId`: Long,`targetGuid`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_user_reaction(`ptr`: Long,`contactId`: Long,`targetGuid`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_hangup_call_with(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_invite_to_group(`ptr`: Long,`chatId`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_is_contact_blocked(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
+    external fun uniffi_mimir_fn_method_mimirapp_is_contact_muted(`ptr`: Long,`id`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
+    external fun uniffi_mimir_fn_method_mimirapp_is_member_online(`ptr`: Long,`chatId`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
+    external fun uniffi_mimir_fn_method_mimirapp_join_group_call(`ptr`: Long,`callMediatorPubkey`: RustBuffer.ByValue,`sessionId`: RustBuffer.ByValue,`sessionKey`: RustBuffer.ByValue,`displayName`: RustBuffer.ByValue,`audioConfig`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_leave_group(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_leave_group_call(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_mark_all_group_read(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_mark_all_read(`ptr`: Long,`contactId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_mark_group_reaction_as_seen(`ptr`: Long,`chatId`: Long,`reactionGuid`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_mark_group_reactions_as_seen_for_message(`ptr`: Long,`chatId`: Long,`targetGuid`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
+    external fun uniffi_mimir_fn_method_mimirapp_mark_reaction_as_seen(`ptr`: Long,`contactId`: Long,`reactionGuid`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_mark_reactions_as_seen_for_message(`ptr`: Long,`contactId`: Long,`targetGuid`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
+    external fun uniffi_mimir_fn_method_mimirapp_migrate_from_android(`ptr`: Long,`oldDbPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
+    external fun uniffi_mimir_fn_method_mimirapp_public_key(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_regenerate_client_id(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_remove_contact(`ptr`: Long,`id`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_remove_expired_addresses(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
+    external fun uniffi_mimir_fn_method_mimirapp_rename_contact(`ptr`: Long,`id`: Long,`name`: RustBuffer.ByValue,`isLocalRename`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_request_file(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`guid`: Long,`name`: RustBuffer.ByValue,`hash`: RustBuffer.ByValue,`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_reset_group_unread(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_retry_peers_now(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_save_draft(`ptr`: Long,`chatType`: Int,`chatId`: Long,`text`: RustBuffer.ByValue,`mediaUri`: RustBuffer.ByValue,`mediaType`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_save_group_chat(`ptr`: Long,`chatId`: Long,`name`: RustBuffer.ByValue,`description`: RustBuffer.ByValue,`avatarBytes`: RustBuffer.ByValue,`mediatorPubkey`: RustBuffer.ByValue,`ownerPubkey`: RustBuffer.ByValue,`sharedKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_save_group_invite(`ptr`: Long,`chatId`: Long,`inviteId`: Long,`fromPubkey`: RustBuffer.ByValue,`timestamp`: Long,`name`: RustBuffer.ByValue,`description`: RustBuffer.ByValue,`avatarBytes`: RustBuffer.ByValue,`encryptedData`: RustBuffer.ByValue,`mediatorPubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_mimir_fn_method_mimirapp_save_peer_address(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`address`: RustBuffer.ByValue,`port`: Int,`clientId`: Int,`priority`: Int,`expiration`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_send_call_packet(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_send_contact_message(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`replyTo`: Long,`text`: RustBuffer.ByValue,`attachment`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_mimir_fn_method_mimirapp_send_contact_request(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_send_contact_response(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`accepted`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_send_group_call_audio(`ptr`: Long,`aacFrame`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_send_group_chat_message(`ptr`: Long,`chatId`: Long,`replyTo`: Long,`text`: RustBuffer.ByValue,`attachment`: RustBuffer.ByValue,`fileServerPubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_mimir_fn_method_mimirapp_send_group_message(`ptr`: Long,`chatId`: Long,`guid`: Long,`replyTo`: Long,`sendTime`: Long,`msgType`: Int,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_mimir_fn_method_mimirapp_send_message(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`guid`: Long,`replyTo`: Long,`sendTime`: Long,`msgType`: Int,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_set_accept_only_from_contacts(`ptr`: Long,`onlyContacts`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_set_auto_download(`ptr`: Long,`contacts`: Long,`others`: Long,`groups`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_set_contact_muted(`ptr`: Long,`id`: Long,`muted`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_set_group_chat_muted(`ptr`: Long,`chatId`: Long,`muted`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_set_group_chat_read_only(`ptr`: Long,`chatId`: Long,`readOnly`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_set_group_message_delivered(`ptr`: Long,`chatId`: Long,`guid`: Long,`delivered`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_set_group_message_read(`ptr`: Long,`chatId`: Long,`id`: Long,`read`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_set_message_delivered(`ptr`: Long,`contactPubkey`: RustBuffer.ByValue,`guid`: Long,`delivered`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_set_message_read(`ptr`: Long,`contactId`: Long,`messageId`: Long,`read`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_set_network_online(`ptr`: Long,`online`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_set_priority(`ptr`: Long,`priority`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_set_ygg_peers(`ptr`: Long,`peers`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_start(`ptr`: Long,`config`: RustBuffer.ByValue,`eventListener`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_start_call(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_stop(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_subscribe_to_chat(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_unblock_contact(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_update_account_avatar(`ptr`: Long,`id`: Int,`avatarBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_update_account_info(`ptr`: Long,`id`: Int,`info`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_update_account_name(`ptr`: Long,`id`: Int,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_update_contact_avatar(`ptr`: Long,`id`: Long,`avatarBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_update_contact_info(`ptr`: Long,`id`: Long,`info`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_update_group_chat_avatar(`ptr`: Long,`chatId`: Long,`avatarBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_update_group_chat_description(`ptr`: Long,`chatId`: Long,`description`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_update_group_chat_name(`ptr`: Long,`chatId`: Long,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_update_group_info(`ptr`: Long,`chatId`: Long,`name`: RustBuffer.ByValue,`description`: RustBuffer.ByValue,`avatar`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_update_group_message_data(`ptr`: Long,`chatId`: Long,`guid`: Long,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_update_group_message_server_id(`ptr`: Long,`chatId`: Long,`guid`: Long,`serverMsgId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_update_invite_status(`ptr`: Long,`inviteId`: Long,`status`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_update_member_info(`ptr`: Long,`chatId`: Long,`pubkey`: RustBuffer.ByValue,`nickname`: RustBuffer.ByValue,`info`: RustBuffer.ByValue,`avatarBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_update_member_online(`ptr`: Long,`chatId`: Long,`pubkey`: RustBuffer.ByValue,`online`: Byte,`lastSeen`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_update_members_bulk(`ptr`: Long,`chatId`: Long,`members`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_update_message_data(`ptr`: Long,`guid`: Long,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_update_network_interfaces(`ptr`: Long,`interfaces`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_wait_for_peer_info(`ptr`: Long,`timeoutMs`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_init_callback_vtable_appeventlistener(`vtable`: UniffiVTableCallbackInterfaceAppEventListener,
+    ): Unit
+    external fun uniffi_mimir_fn_func_decrypt_message(`encrypted`: RustBuffer.ByValue,`sharedKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_func_decrypt_shared_key(`encrypted`: RustBuffer.ByValue,`seed`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_func_default_config(uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_func_encrypt_message(`plaintext`: RustBuffer.ByValue,`sharedKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_func_encrypt_shared_key(`sharedKey`: RustBuffer.ByValue,`recipientEd25519Pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_func_generate_keypair(uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_func_generate_shared_key(uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_func_keypair_from_seed(`seed`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_func_load_config(`dataDir`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_func_parse_system_message(`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_func_save_config(`dataDir`: RustBuffer.ByValue,`config`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun ffi_mimir_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun ffi_mimir_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun ffi_mimir_rustbuffer_free(`buf`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun ffi_mimir_rustbuffer_reserve(`buf`: RustBuffer.ByValue,`additional`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun ffi_mimir_rust_future_poll_u8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_cancel_u8(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_free_u8(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_complete_u8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
+    external fun ffi_mimir_rust_future_poll_i8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_cancel_i8(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_free_i8(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_complete_i8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
+    external fun ffi_mimir_rust_future_poll_u16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_cancel_u16(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_free_u16(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_complete_u16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
+    external fun ffi_mimir_rust_future_poll_i16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_cancel_i16(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_free_i16(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_complete_i16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Short
+    external fun ffi_mimir_rust_future_poll_u32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_cancel_u32(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_free_u32(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_complete_u32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
+    external fun ffi_mimir_rust_future_poll_i32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_cancel_i32(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_free_i32(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_complete_i32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
+    external fun ffi_mimir_rust_future_poll_u64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_cancel_u64(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_free_u64(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_complete_u64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun ffi_mimir_rust_future_poll_i64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_cancel_i64(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_free_i64(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_complete_i64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun ffi_mimir_rust_future_poll_f32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_cancel_f32(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_free_f32(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_complete_f32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Float
+    external fun ffi_mimir_rust_future_poll_f64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_cancel_f64(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_free_f64(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_complete_f64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Double
+    external fun ffi_mimir_rust_future_poll_rust_buffer(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_cancel_rust_buffer(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_free_rust_buffer(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_complete_rust_buffer(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun ffi_mimir_rust_future_poll_void(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_cancel_void(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_free_void(`handle`: Long,
+    ): Unit
+    external fun ffi_mimir_rust_future_complete_void(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
 
-    
+        
 }
 
 private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
@@ -1724,604 +1765,607 @@ private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
 }
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
-    if (lib.uniffi_mimir_checksum_func_decrypt_message() != 19113.toShort()) {
+    if (lib.uniffi_mimir_checksum_func_decrypt_message() != 19113) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_func_decrypt_shared_key() != 7530.toShort()) {
+    if (lib.uniffi_mimir_checksum_func_decrypt_shared_key() != 7530) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_func_default_config() != 63421.toShort()) {
+    if (lib.uniffi_mimir_checksum_func_default_config() != 63421) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_func_encrypt_message() != 39388.toShort()) {
+    if (lib.uniffi_mimir_checksum_func_encrypt_message() != 39388) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_func_encrypt_shared_key() != 63137.toShort()) {
+    if (lib.uniffi_mimir_checksum_func_encrypt_shared_key() != 63137) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_func_generate_keypair() != 64859.toShort()) {
+    if (lib.uniffi_mimir_checksum_func_generate_keypair() != 64859) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_func_generate_shared_key() != 5316.toShort()) {
+    if (lib.uniffi_mimir_checksum_func_generate_shared_key() != 5316) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_func_keypair_from_seed() != 24029.toShort()) {
+    if (lib.uniffi_mimir_checksum_func_keypair_from_seed() != 24029) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_func_load_config() != 55648.toShort()) {
+    if (lib.uniffi_mimir_checksum_func_load_config() != 55648) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_func_parse_system_message() != 57638.toShort()) {
+    if (lib.uniffi_mimir_checksum_func_parse_system_message() != 57638) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_func_save_config() != 16940.toShort()) {
+    if (lib.uniffi_mimir_checksum_func_save_config() != 16940) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_accept_contact_request() != 42619.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_accept_contact_request() != 42619) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_accept_group_invite() != 40475.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_accept_group_invite() != 40475) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_add_contact() != 7858.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_add_contact() != 7858) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_add_contact_request() != 1082.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_add_contact_request() != 20336) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_add_group_message() != 29338.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_add_group_message() != 29338) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_add_local_message() != 20312.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_add_local_message() != 20312) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_add_message() != 45448.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_add_message() != 45448) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_announce_to_trackers() != 29502.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_announce_to_trackers() != 29502) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_answer_call() != 21402.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_answer_call() != 21402) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_backup_to() != 44178.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_backup_to() != 44178) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_ban_member() != 41420.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_ban_member() != 41420) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_block_contact() != 25563.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_block_contact() != 25563) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_change_group_message_guid() != 43897.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_change_group_message_guid() != 43897) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_change_member_role() != 32237.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_change_member_role() != 32237) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_check_group_message_exists() != 55687.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_check_group_message_exists() != 55687) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_checkpoint() != 7071.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_checkpoint() != 7071) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_cleanup_old_drafts() != 60941.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_cleanup_old_drafts() != 60941) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_clear_contact_history() != 19938.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_clear_contact_history() != 5448) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_clear_group_chat_history() != 5896.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_clear_group_chat_history() != 58725) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_close_all_connections() != 24774.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_close_all_connections() != 24774) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_connect_to_contact() != 54860.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_connect_to_contact() != 54860) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_create_group() != 42309.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_create_group() != 54180) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_create_group_call() != 64860.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_create_group_call() != 64860) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_delete_contact_request() != 14572.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_delete_contact_request() != 14572) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_delete_draft() != 15158.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_delete_draft() != 15158) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_delete_group() != 20293.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_delete_group() != 20293) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_delete_group_chat() != 53556.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_delete_group_chat() != 53556) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_delete_group_message() != 49552.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_delete_group_message() != 49552) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_delete_group_message_by_guid() != 50876.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_delete_group_message_by_guid() != 23458) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_delete_invite() != 29526.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_delete_invite() != 29526) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_delete_member() != 4696.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_delete_member() != 4696) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_delete_message() != 14682.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_delete_message() != 38235) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_disconnect_contact() != 5067.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_disconnect_contact() != 5067) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_download_group_file() != 4571.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_download_group_file() != 4571) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_download_sibling_file() != 9055.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_download_sibling_file() != 9055) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_ephemeral_key() != 50556.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_ephemeral_key() != 50556) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_fix_corrupted_group_messages() != 11557.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_fix_corrupted_group_messages() != 11557) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_generate_guid() != 51456.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_generate_guid() != 51456) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_account() != 23801.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_account() != 29032) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_account_updated_at() != 51808.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_account_updated_at() != 51808) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_all_file_items() != 58290.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_all_file_items() != 23312) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_blocked_contacts() != 6971.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_blocked_contacts() != 42524) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_contact() != 34004.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_contact() != 25351) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_contact_by_pubkey() != 27805.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_contact_by_pubkey() != 40831) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_contact_flags() != 51225.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_contact_flags() != 51225) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_contact_id() != 65378.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_contact_id() != 65378) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_contact_requests() != 40080.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_contact_requests() != 25617) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_contact_update_time() != 43447.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_contact_update_time() != 43447) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_contacts() != 48579.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_contacts() != 24125) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_contacts_with_unsent() != 31006.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_contacts_with_unsent() != 12721) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_draft() != 59147.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_draft() != 46986) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_first_unread_group_message_id() != 28998.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_first_unread_group_message_id() != 38800) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_first_unread_id() != 4834.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_first_unread_id() != 24840) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_first_unseen_group_reaction() != 64061.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_first_unseen_group_reaction() != 52086) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_first_unseen_reaction() != 58300.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_first_unseen_reaction() != 22619) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_group_chat() != 38860.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_group_chat() != 1821) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_group_chat_status() != 51730.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_group_chat_status() != 51730) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_group_chats() != 42690.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_group_chats() != 39649) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_group_message() != 31033.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_group_message() != 6121) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_group_message_by_guid() != 2356.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_group_message_by_guid() != 14566) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_group_messages() != 26859.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_group_messages() != 29047) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_group_unseen_reactions_count() != 38896.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_group_unseen_reactions_count() != 38896) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_known_mediators() != 52549.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_known_mediators() != 46788) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_last_group_message() != 36597.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_last_group_message() != 36141) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_last_message() != 55475.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_last_message() != 9817) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_latest_member_update() != 55534.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_latest_member_update() != 55534) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_max_server_msg_id() != 20464.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_max_server_msg_id() != 20464) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_member_count() != 23039.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_member_count() != 23039) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_member_info() != 12536.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_member_info() != 41131) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_member_nickname() != 13064.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_member_nickname() != 3757) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_member_pubkey() != 60580.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_member_pubkey() != 48366) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_members() != 24638.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_members() != 39551) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_message() != 42044.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_message() != 55872) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_message_by_guid() != 20679.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_message_by_guid() != 64032) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_messages() != 50782.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_messages() != 49165) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_online_member_count() != 15175.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_online_member_count() != 15175) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_peer_addresses() != 26169.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_peer_addresses() != 17628) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_peers_json() != 29742.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_peers_json() != 29742) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_pending_invites() != 18183.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_pending_invites() != 1660) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_reactions_for_group_message() != 59651.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_reactions_for_group_message() != 13372) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_reactions_for_message() != 42583.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_reactions_for_message() != 328) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_undelivered_group_messages() != 8469.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_undelivered_group_messages() != 10003) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_unread_count() != 61452.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_unread_count() != 61452) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_unseen_reactions_count() != 1938.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_unseen_reactions_count() != 1938) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_unsent_messages() != 8326.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_unsent_messages() != 4937) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_user_group_reaction() != 9418.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_user_group_reaction() != 42687) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_get_user_reaction() != 2511.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_user_reaction() != 30665) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_hangup_call_with() != 20732.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_hangup_call_with() != 20732) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_invite_to_group() != 30642.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_invite_to_group() != 30642) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_is_contact_blocked() != 32643.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_is_contact_blocked() != 32643) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_is_contact_muted() != 47377.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_is_contact_muted() != 47377) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_is_member_online() != 27454.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_is_member_online() != 27454) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_join_group_call() != 53550.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_join_group_call() != 53550) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_leave_group() != 60291.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_leave_group() != 60291) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_leave_group_call() != 45154.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_leave_group_call() != 45154) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_mark_all_group_read() != 55175.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_mark_all_group_read() != 55175) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_mark_all_read() != 5561.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_mark_all_read() != 5561) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_mark_group_reaction_as_seen() != 9249.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_mark_group_reaction_as_seen() != 9249) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_mark_group_reactions_as_seen_for_message() != 29947.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_mark_group_reactions_as_seen_for_message() != 29947) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_mark_reaction_as_seen() != 36168.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_mark_reaction_as_seen() != 36168) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_mark_reactions_as_seen_for_message() != 27157.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_mark_reactions_as_seen_for_message() != 27157) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_migrate_from_android() != 21818.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_migrate_from_android() != 21818) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_public_key() != 21431.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_public_key() != 21431) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_regenerate_client_id() != 3890.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_regenerate_client_id() != 3890) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_remove_contact() != 28722.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_remove_contact() != 28722) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_remove_expired_addresses() != 18571.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_remove_expired_addresses() != 18571) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_rename_contact() != 48581.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_rename_contact() != 48581) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_request_file() != 46798.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_request_file() != 46798) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_reset_group_unread() != 34517.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_reset_group_unread() != 34517) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_retry_peers_now() != 25044.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_retry_peers_now() != 25044) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_save_draft() != 61699.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_save_draft() != 32718) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_save_group_chat() != 27903.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_save_group_chat() != 26020) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_save_group_invite() != 13296.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_save_group_invite() != 18967) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_save_peer_address() != 62902.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_save_peer_address() != 62902) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_send_call_packet() != 12690.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_send_call_packet() != 12690) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_send_contact_message() != 6688.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_send_contact_message() != 27579) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_send_contact_request() != 1932.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_send_contact_request() != 1932) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_send_contact_response() != 65383.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_send_contact_response() != 65383) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_send_group_call_audio() != 16490.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_send_group_call_audio() != 16490) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_send_group_chat_message() != 24212.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_send_group_chat_message() != 37037) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_send_group_message() != 15085.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_send_group_message() != 15085) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_send_message() != 30698.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_send_message() != 30698) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_set_accept_only_from_contacts() != 10405.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_set_accept_only_from_contacts() != 10405) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_set_contact_muted() != 21448.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_set_auto_download() != 11290) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_set_group_chat_muted() != 11385.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_set_contact_muted() != 21448) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_set_group_chat_read_only() != 10116.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_set_group_chat_muted() != 11385) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_set_group_message_delivered() != 35573.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_set_group_chat_read_only() != 10116) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_set_group_message_read() != 1469.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_set_group_message_delivered() != 35573) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_set_message_delivered() != 31068.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_set_group_message_read() != 1469) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_set_message_read() != 1655.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_set_message_delivered() != 31068) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_set_network_online() != 28141.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_set_message_read() != 1655) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_set_priority() != 28967.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_set_network_online() != 28141) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_set_ygg_peers() != 20177.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_set_priority() != 28967) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_start() != 36474.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_set_ygg_peers() != 47705) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_start_call() != 40179.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_start() != 36474) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_stop() != 51516.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_start_call() != 40179) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_subscribe_to_chat() != 62060.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_stop() != 51516) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_unblock_contact() != 51142.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_subscribe_to_chat() != 62060) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_update_account_avatar() != 38782.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_unblock_contact() != 51142) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_update_account_info() != 53241.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_update_account_avatar() != 38782) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_update_account_name() != 14119.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_update_account_info() != 53241) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_update_contact_avatar() != 28773.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_update_account_name() != 14119) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_update_contact_info() != 53631.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_update_contact_avatar() != 43884) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_update_group_chat_avatar() != 15279.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_update_contact_info() != 53631) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_update_group_chat_description() != 30164.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_update_group_chat_avatar() != 20560) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_update_group_chat_name() != 16863.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_update_group_chat_description() != 30164) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_update_group_info() != 14974.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_update_group_chat_name() != 16863) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_update_group_message_data() != 42126.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_update_group_info() != 64302) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_update_group_message_server_id() != 62115.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_update_group_message_data() != 42126) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_update_invite_status() != 24222.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_update_group_message_server_id() != 62115) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_update_member_info() != 23795.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_update_invite_status() != 24222) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_update_member_online() != 961.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_update_member_info() != 27668) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_update_members_bulk() != 39342.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_update_member_online() != 961) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_update_message_data() != 55074.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_update_members_bulk() != 52513) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_update_network_interfaces() != 35085.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_update_message_data() != 55074) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_wait_for_peer_info() != 48359.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_update_network_interfaces() != 2620) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_constructor_mimirapp_open() != 55716.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_wait_for_peer_info() != 48359) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_connectivity_changed() != 292.toShort()) {
+    if (lib.uniffi_mimir_checksum_constructor_mimirapp_open() != 55716) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_message_received() != 44737.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_connectivity_changed() != 292) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_message_delivered() != 29218.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_message_received() != 44737) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_contact_connected() != 8001.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_message_delivered() != 29218) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_contact_disconnected() != 10463.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_contact_connected() != 8001) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_message_received() != 47459.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_contact_disconnected() != 10463) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_message_deleted() != 17533.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_message_received() != 47459) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_message_delivered() != 32125.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_message_deleted() != 17533) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_outgoing_message_stored() != 27155.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_message_delivered() != 32125) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_messages_synced() != 65305.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_outgoing_message_stored() != 27155) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_draft_synced() != 58725.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_messages_synced() != 65305) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_chat_status() != 2208.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_draft_synced() != 58725) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_invite_received() != 17080.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_chat_status() != 2208) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_members_changed() != 14528.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_invite_received() != 17080) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_member_online() != 8063.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_members_changed() != 14528) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_mediator_authenticated() != 6532.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_member_online() != 8063) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_mediator_disconnected() != 31979.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_mediator_authenticated() != 6532) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_incoming_call() != 30112.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_mediator_disconnected() != 31979) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_call_status_changed() != 24411.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_incoming_call() != 30112) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_call_packet() != 26962.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_call_status_changed() != 10509) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_call_joined() != 30281.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_call_packet() != 26962) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_call_participants() != 14131.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_call_joined() != 30281) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_call_participant_event() != 59038.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_call_participants() != 39008) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_call_audio() != 11555.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_call_participant_event() != 59038) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_call_error() != 48722.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_call_audio() != 11555) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_call_disconnected() != 4358.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_call_error() != 48722) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_file_progress() != 14051.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_call_disconnected() != 4358) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_file_received() != 5388.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_file_progress() != 14051) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_file_downloaded() != 27121.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_file_received() != 5388) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_contact_request_received() != 31305.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_file_downloaded() != 27121) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_contact_response() != 41893.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_contact_request_received() != 31305) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_tracker_announce() != 44646.toShort()) {
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_contact_response() != 41893) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_tracker_announce() != 44646) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
 }
@@ -2520,6 +2564,10 @@ public object FfiConverterUByte: FfiConverter<UByte, Byte> {
         return value.toUByte()
     }
 
+    fun lift(value: Int): UByte {
+        return value.toUByte()
+    }
+
     override fun read(buf: ByteBuffer): UByte {
         return lift(buf.get())
     }
@@ -2540,6 +2588,10 @@ public object FfiConverterUByte: FfiConverter<UByte, Byte> {
  */
 public object FfiConverterUShort: FfiConverter<UShort, Short> {
     override fun lift(value: Short): UShort {
+        return value.toUShort()
+    }
+
+    fun lift(value: Int): UShort {
         return value.toUShort()
     }
 
@@ -3124,6 +3176,15 @@ public interface MimirAppInterface {
      */
     fun `setAcceptOnlyFromContacts`(`onlyContacts`: kotlin.Boolean)
     
+    /**
+     * Max attachment size (bytes) to fetch without asking the user, per
+     * source. 0 = never, -1 = always, positive = up to that many bytes.
+     * Applies to images, files, voice and video messages alike, and takes
+     * effect on the next inbound message. `start` re-seeds these from
+     * AppConfig, so pass the same values there.
+     */
+    fun `setAutoDownload`(`contacts`: kotlin.Long, `others`: kotlin.Long, `groups`: kotlin.Long)
+    
     fun `setContactMuted`(`id`: kotlin.Long, `muted`: kotlin.Boolean)
     
     fun `setGroupChatMuted`(`chatId`: kotlin.Long, `muted`: kotlin.Boolean)
@@ -3240,6 +3301,11 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     private val wasDestroyed = AtomicBoolean(false)
     private val callCounter = AtomicLong(1)
 
+    /**
+     * Whether the current object has been destroyed and its reference is gone in the Rust side.
+     */
+    val uniffiIsDestroyed: Boolean get() = wasDestroyed.get()
+
     override fun destroy() {
         // Only allow a single call to this method.
         // TODO: maybe we should log a warning if called more than once?
@@ -3312,6 +3378,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_accept_contact_request(
         it,
+        
         FfiConverterLong.lower(`requestId`),_status)
 }
     }
@@ -3326,6 +3393,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_accept_group_invite(
         it,
+        
         FfiConverterLong.lower(`inviteId`),_status)
 }
     }
@@ -3339,7 +3407,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_add_contact(
         it,
-        FfiConverterByteArray.lower(`pubkey`),FfiConverterString.lower(`name`),_status)
+        
+        FfiConverterByteArray.lower(`pubkey`),
+        FfiConverterString.lower(`name`),_status)
 }
     }
     )
@@ -3353,7 +3423,12 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_add_contact_request(
         it,
-        FfiConverterByteArray.lower(`pubkey`),FfiConverterString.lower(`message`),FfiConverterString.lower(`nickname`),FfiConverterString.lower(`info`),FfiConverterOptionalByteArray.lower(`avatarBytes`),_status)
+        
+        FfiConverterByteArray.lower(`pubkey`),
+        FfiConverterString.lower(`message`),
+        FfiConverterString.lower(`nickname`),
+        FfiConverterString.lower(`info`),
+        FfiConverterOptionalByteArray.lower(`avatarBytes`),_status)
 }
     }
     )
@@ -3367,7 +3442,17 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_add_group_message(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterLong.lower(`serverMsgId`),FfiConverterLong.lower(`guid`),FfiConverterByteArray.lower(`authorPubkey`),FfiConverterLong.lower(`sendTime`),FfiConverterInt.lower(`msgType`),FfiConverterBoolean.lower(`system`),FfiConverterByteArray.lower(`data`),FfiConverterLong.lower(`replyTo`),FfiConverterBoolean.lower(`fromSync`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`serverMsgId`),
+        FfiConverterLong.lower(`guid`),
+        FfiConverterByteArray.lower(`authorPubkey`),
+        FfiConverterLong.lower(`sendTime`),
+        FfiConverterInt.lower(`msgType`),
+        FfiConverterBoolean.lower(`system`),
+        FfiConverterByteArray.lower(`data`),
+        FfiConverterLong.lower(`replyTo`),
+        FfiConverterBoolean.lower(`fromSync`),_status)
 }
     }
     )
@@ -3386,7 +3471,16 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_add_local_message(
         it,
-        FfiConverterLong.lower(`contactId`),FfiConverterLong.lower(`guid`),FfiConverterLong.lower(`replyTo`),FfiConverterBoolean.lower(`incoming`),FfiConverterBoolean.lower(`delivered`),FfiConverterLong.lower(`sendTime`),FfiConverterLong.lower(`editTime`),FfiConverterInt.lower(`msgType`),FfiConverterByteArray.lower(`data`),_status)
+        
+        FfiConverterLong.lower(`contactId`),
+        FfiConverterLong.lower(`guid`),
+        FfiConverterLong.lower(`replyTo`),
+        FfiConverterBoolean.lower(`incoming`),
+        FfiConverterBoolean.lower(`delivered`),
+        FfiConverterLong.lower(`sendTime`),
+        FfiConverterLong.lower(`editTime`),
+        FfiConverterInt.lower(`msgType`),
+        FfiConverterByteArray.lower(`data`),_status)
 }
     }
     )
@@ -3400,7 +3494,16 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_add_message(
         it,
-        FfiConverterByteArray.lower(`contactPubkey`),FfiConverterLong.lower(`guid`),FfiConverterLong.lower(`replyTo`),FfiConverterBoolean.lower(`incoming`),FfiConverterBoolean.lower(`delivered`),FfiConverterLong.lower(`sendTime`),FfiConverterLong.lower(`editTime`),FfiConverterInt.lower(`msgType`),FfiConverterByteArray.lower(`data`),_status)
+        
+        FfiConverterByteArray.lower(`contactPubkey`),
+        FfiConverterLong.lower(`guid`),
+        FfiConverterLong.lower(`replyTo`),
+        FfiConverterBoolean.lower(`incoming`),
+        FfiConverterBoolean.lower(`delivered`),
+        FfiConverterLong.lower(`sendTime`),
+        FfiConverterLong.lower(`editTime`),
+        FfiConverterInt.lower(`msgType`),
+        FfiConverterByteArray.lower(`data`),_status)
 }
     }
     )
@@ -3426,7 +3529,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_answer_call(
         it,
-        FfiConverterByteArray.lower(`pubkey`),FfiConverterBoolean.lower(`accept`),_status)
+        
+        FfiConverterByteArray.lower(`pubkey`),
+        FfiConverterBoolean.lower(`accept`),_status)
 }
     }
     
@@ -3439,6 +3544,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_backup_to(
         it,
+        
         FfiConverterString.lower(`destPath`),_status)
 }
     }
@@ -3452,7 +3558,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_ban_member(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterByteArray.lower(`pubkey`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterByteArray.lower(`pubkey`),_status)
 }
     }
     
@@ -3465,6 +3573,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_block_contact(
         it,
+        
         FfiConverterByteArray.lower(`pubkey`),_status)
 }
     }
@@ -3478,7 +3587,10 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_change_group_message_guid(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterLong.lower(`oldGuid`),FfiConverterLong.lower(`newGuid`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`oldGuid`),
+        FfiConverterLong.lower(`newGuid`),_status)
 }
     }
     
@@ -3491,7 +3603,10 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_change_member_role(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterByteArray.lower(`pubkey`),FfiConverterUByte.lower(`permissions`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterByteArray.lower(`pubkey`),
+        FfiConverterUByte.lower(`permissions`),_status)
 }
     }
     
@@ -3503,7 +3618,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_check_group_message_exists(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterLong.lower(`guid`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`guid`),_status)
 }
     }
     )
@@ -3529,6 +3646,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_cleanup_old_drafts(
         it,
+        
         FfiConverterInt.lower(`maxAgeDays`),_status)
 }
     }
@@ -3542,6 +3660,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_clear_contact_history(
         it,
+        
         FfiConverterLong.lower(`contactId`),_status)
 }
     }
@@ -3555,6 +3674,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_clear_group_chat_history(
         it,
+        
         FfiConverterLong.lower(`chatId`),_status)
 }
     }
@@ -3581,6 +3701,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_connect_to_contact(
         it,
+        
         FfiConverterByteArray.lower(`pubkey`),_status)
 }
     }
@@ -3594,7 +3715,10 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_create_group(
         it,
-        FfiConverterString.lower(`name`),FfiConverterString.lower(`description`),FfiConverterOptionalByteArray.lower(`avatar`),_status)
+        
+        FfiConverterString.lower(`name`),
+        FfiConverterString.lower(`description`),
+        FfiConverterOptionalByteArray.lower(`avatar`),_status)
 }
     }
     )
@@ -3608,7 +3732,11 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_create_group_call(
         it,
-        FfiConverterByteArray.lower(`callMediatorPubkey`),FfiConverterUByte.lower(`mode`),FfiConverterString.lower(`displayName`),FfiConverterByteArray.lower(`audioConfig`),_status)
+        
+        FfiConverterByteArray.lower(`callMediatorPubkey`),
+        FfiConverterUByte.lower(`mode`),
+        FfiConverterString.lower(`displayName`),
+        FfiConverterByteArray.lower(`audioConfig`),_status)
 }
     }
     )
@@ -3622,6 +3750,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_delete_contact_request(
         it,
+        
         FfiConverterLong.lower(`requestId`),_status)
 }
     }
@@ -3635,7 +3764,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_delete_draft(
         it,
-        FfiConverterInt.lower(`chatType`),FfiConverterLong.lower(`chatId`),_status)
+        
+        FfiConverterInt.lower(`chatType`),
+        FfiConverterLong.lower(`chatId`),_status)
 }
     }
     
@@ -3648,6 +3779,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_delete_group(
         it,
+        
         FfiConverterLong.lower(`chatId`),_status)
 }
     }
@@ -3661,6 +3793,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_delete_group_chat(
         it,
+        
         FfiConverterLong.lower(`chatId`),_status)
 }
     }
@@ -3674,7 +3807,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_delete_group_message(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterLong.lower(`guid`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`guid`),_status)
 }
     }
     
@@ -3686,7 +3821,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_delete_group_message_by_guid(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterLong.lower(`guid`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`guid`),_status)
 }
     }
     )
@@ -3700,6 +3837,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_delete_invite(
         it,
+        
         FfiConverterLong.lower(`inviteId`),_status)
 }
     }
@@ -3713,7 +3851,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_delete_member(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterByteArray.lower(`pubkey`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterByteArray.lower(`pubkey`),_status)
 }
     }
     
@@ -3725,6 +3865,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_delete_message(
         it,
+        
         FfiConverterLong.lower(`id`),_status)
 }
     }
@@ -3738,6 +3879,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_disconnect_contact(
         it,
+        
         FfiConverterByteArray.lower(`pubkey`),_status)
 }
     }
@@ -3751,7 +3893,10 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_download_group_file(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterLong.lower(`guid`),FfiConverterString.lower(`destPath`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`guid`),
+        FfiConverterString.lower(`destPath`),_status)
 }
     }
     
@@ -3770,7 +3915,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_download_sibling_file(
         it,
-        FfiConverterLong.lower(`contactId`),FfiConverterLong.lower(`guid`),_status)
+        
+        FfiConverterLong.lower(`contactId`),
+        FfiConverterLong.lower(`guid`),_status)
 }
     }
     
@@ -3808,7 +3955,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_generate_guid(
         it,
-        FfiConverterLong.lower(`time`),FfiConverterByteArray.lower(`data`),_status)
+        
+        FfiConverterLong.lower(`time`),
+        FfiConverterByteArray.lower(`data`),_status)
 }
     }
     )
@@ -3821,6 +3970,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_account(
         it,
+        
         FfiConverterInt.lower(`id`),_status)
 }
     }
@@ -3834,6 +3984,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_account_updated_at(
         it,
+        
         FfiConverterInt.lower(`id`),_status)
 }
     }
@@ -3873,6 +4024,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_contact(
         it,
+        
         FfiConverterLong.lower(`id`),_status)
 }
     }
@@ -3886,6 +4038,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_contact_by_pubkey(
         it,
+        
         FfiConverterByteArray.lower(`pubkey`),_status)
 }
     }
@@ -3899,6 +4052,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_contact_flags(
         it,
+        
         FfiConverterByteArray.lower(`pubkey`),_status)
 }
     }
@@ -3912,6 +4066,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_contact_id(
         it,
+        
         FfiConverterByteArray.lower(`pubkey`),_status)
 }
     }
@@ -3938,6 +4093,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_contact_update_time(
         it,
+        
         FfiConverterByteArray.lower(`pubkey`),_status)
 }
     }
@@ -3977,7 +4133,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_draft(
         it,
-        FfiConverterInt.lower(`chatType`),FfiConverterLong.lower(`chatId`),_status)
+        
+        FfiConverterInt.lower(`chatType`),
+        FfiConverterLong.lower(`chatId`),_status)
 }
     }
     )
@@ -3990,6 +4148,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_first_unread_group_message_id(
         it,
+        
         FfiConverterLong.lower(`chatId`),_status)
 }
     }
@@ -4003,6 +4162,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_first_unread_id(
         it,
+        
         FfiConverterLong.lower(`contactId`),_status)
 }
     }
@@ -4016,6 +4176,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_first_unseen_group_reaction(
         it,
+        
         FfiConverterLong.lower(`chatId`),_status)
 }
     }
@@ -4029,6 +4190,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_first_unseen_reaction(
         it,
+        
         FfiConverterLong.lower(`contactId`),_status)
 }
     }
@@ -4042,6 +4204,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_group_chat(
         it,
+        
         FfiConverterLong.lower(`chatId`),_status)
 }
     }
@@ -4055,6 +4218,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_group_chat_status(
         it,
+        
         FfiConverterLong.lower(`chatId`),_status)
 }
     }
@@ -4081,7 +4245,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_group_message(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterLong.lower(`id`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`id`),_status)
 }
     }
     )
@@ -4094,7 +4260,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_group_message_by_guid(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterLong.lower(`guid`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`guid`),_status)
 }
     }
     )
@@ -4107,7 +4275,10 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_group_messages(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterLong.lower(`beforeId`),FfiConverterInt.lower(`limit`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`beforeId`),
+        FfiConverterInt.lower(`limit`),_status)
 }
     }
     )
@@ -4120,6 +4291,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_group_unseen_reactions_count(
         it,
+        
         FfiConverterLong.lower(`chatId`),_status)
 }
     }
@@ -4146,6 +4318,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_last_group_message(
         it,
+        
         FfiConverterLong.lower(`chatId`),_status)
 }
     }
@@ -4159,6 +4332,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_last_message(
         it,
+        
         FfiConverterLong.lower(`contactId`),_status)
 }
     }
@@ -4172,6 +4346,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_latest_member_update(
         it,
+        
         FfiConverterLong.lower(`chatId`),_status)
 }
     }
@@ -4185,6 +4360,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_max_server_msg_id(
         it,
+        
         FfiConverterLong.lower(`chatId`),_status)
 }
     }
@@ -4198,6 +4374,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_member_count(
         it,
+        
         FfiConverterLong.lower(`chatId`),_status)
 }
     }
@@ -4211,7 +4388,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_member_info(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterByteArray.lower(`pubkey`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterByteArray.lower(`pubkey`),_status)
 }
     }
     )
@@ -4224,7 +4403,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_member_nickname(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterLong.lower(`memberId`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`memberId`),_status)
 }
     }
     )
@@ -4237,7 +4418,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_member_pubkey(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterLong.lower(`memberId`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`memberId`),_status)
 }
     }
     )
@@ -4250,6 +4433,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_members(
         it,
+        
         FfiConverterLong.lower(`chatId`),_status)
 }
     }
@@ -4263,6 +4447,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_message(
         it,
+        
         FfiConverterLong.lower(`id`),_status)
 }
     }
@@ -4276,6 +4461,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_message_by_guid(
         it,
+        
         FfiConverterLong.lower(`guid`),_status)
 }
     }
@@ -4289,7 +4475,10 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_messages(
         it,
-        FfiConverterLong.lower(`contactId`),FfiConverterLong.lower(`beforeId`),FfiConverterInt.lower(`limit`),_status)
+        
+        FfiConverterLong.lower(`contactId`),
+        FfiConverterLong.lower(`beforeId`),
+        FfiConverterInt.lower(`limit`),_status)
 }
     }
     )
@@ -4302,6 +4491,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_online_member_count(
         it,
+        
         FfiConverterLong.lower(`chatId`),_status)
 }
     }
@@ -4315,6 +4505,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_peer_addresses(
         it,
+        
         FfiConverterByteArray.lower(`pubkey`),_status)
 }
     }
@@ -4354,7 +4545,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_reactions_for_group_message(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterLong.lower(`targetGuid`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`targetGuid`),_status)
 }
     }
     )
@@ -4367,7 +4560,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_reactions_for_message(
         it,
-        FfiConverterLong.lower(`contactId`),FfiConverterLong.lower(`targetGuid`),_status)
+        
+        FfiConverterLong.lower(`contactId`),
+        FfiConverterLong.lower(`targetGuid`),_status)
 }
     }
     )
@@ -4380,6 +4575,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_undelivered_group_messages(
         it,
+        
         FfiConverterLong.lower(`chatId`),_status)
 }
     }
@@ -4393,6 +4589,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_unread_count(
         it,
+        
         FfiConverterLong.lower(`contactId`),_status)
 }
     }
@@ -4406,6 +4603,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_unseen_reactions_count(
         it,
+        
         FfiConverterLong.lower(`contactId`),_status)
 }
     }
@@ -4419,6 +4617,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_unsent_messages(
         it,
+        
         FfiConverterByteArray.lower(`contactPubkey`),_status)
 }
     }
@@ -4432,7 +4631,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_user_group_reaction(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterLong.lower(`targetGuid`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`targetGuid`),_status)
 }
     }
     )
@@ -4445,7 +4646,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_get_user_reaction(
         it,
-        FfiConverterLong.lower(`contactId`),FfiConverterLong.lower(`targetGuid`),_status)
+        
+        FfiConverterLong.lower(`contactId`),
+        FfiConverterLong.lower(`targetGuid`),_status)
 }
     }
     )
@@ -4459,6 +4662,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_hangup_call_with(
         it,
+        
         FfiConverterByteArray.lower(`pubkey`),_status)
 }
     }
@@ -4472,7 +4676,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_invite_to_group(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterByteArray.lower(`pubkey`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterByteArray.lower(`pubkey`),_status)
 }
     }
     
@@ -4484,6 +4690,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_is_contact_blocked(
         it,
+        
         FfiConverterByteArray.lower(`pubkey`),_status)
 }
     }
@@ -4497,6 +4704,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_is_contact_muted(
         it,
+        
         FfiConverterLong.lower(`id`),_status)
 }
     }
@@ -4510,7 +4718,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_is_member_online(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterByteArray.lower(`pubkey`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterByteArray.lower(`pubkey`),_status)
 }
     }
     )
@@ -4524,7 +4734,12 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_join_group_call(
         it,
-        FfiConverterByteArray.lower(`callMediatorPubkey`),FfiConverterByteArray.lower(`sessionId`),FfiConverterByteArray.lower(`sessionKey`),FfiConverterString.lower(`displayName`),FfiConverterByteArray.lower(`audioConfig`),_status)
+        
+        FfiConverterByteArray.lower(`callMediatorPubkey`),
+        FfiConverterByteArray.lower(`sessionId`),
+        FfiConverterByteArray.lower(`sessionKey`),
+        FfiConverterString.lower(`displayName`),
+        FfiConverterByteArray.lower(`audioConfig`),_status)
 }
     }
     
@@ -4537,6 +4752,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_leave_group(
         it,
+        
         FfiConverterLong.lower(`chatId`),_status)
 }
     }
@@ -4562,6 +4778,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_mark_all_group_read(
         it,
+        
         FfiConverterLong.lower(`chatId`),_status)
 }
     }
@@ -4575,6 +4792,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_mark_all_read(
         it,
+        
         FfiConverterLong.lower(`contactId`),_status)
 }
     }
@@ -4588,7 +4806,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_mark_group_reaction_as_seen(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterLong.lower(`reactionGuid`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`reactionGuid`),_status)
 }
     }
     
@@ -4600,7 +4820,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_mark_group_reactions_as_seen_for_message(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterLong.lower(`targetGuid`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`targetGuid`),_status)
 }
     }
     )
@@ -4614,7 +4836,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_mark_reaction_as_seen(
         it,
-        FfiConverterLong.lower(`contactId`),FfiConverterLong.lower(`reactionGuid`),_status)
+        
+        FfiConverterLong.lower(`contactId`),
+        FfiConverterLong.lower(`reactionGuid`),_status)
 }
     }
     
@@ -4626,7 +4850,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_mark_reactions_as_seen_for_message(
         it,
-        FfiConverterLong.lower(`contactId`),FfiConverterLong.lower(`targetGuid`),_status)
+        
+        FfiConverterLong.lower(`contactId`),
+        FfiConverterLong.lower(`targetGuid`),_status)
 }
     }
     )
@@ -4640,6 +4866,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_migrate_from_android(
         it,
+        
         FfiConverterString.lower(`oldDbPath`),_status)
 }
     }
@@ -4685,6 +4912,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_remove_contact(
         it,
+        
         FfiConverterLong.lower(`id`),_status)
 }
     }
@@ -4711,7 +4939,10 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_rename_contact(
         it,
-        FfiConverterLong.lower(`id`),FfiConverterString.lower(`name`),FfiConverterBoolean.lower(`isLocalRename`),_status)
+        
+        FfiConverterLong.lower(`id`),
+        FfiConverterString.lower(`name`),
+        FfiConverterBoolean.lower(`isLocalRename`),_status)
 }
     }
     
@@ -4724,7 +4955,12 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_request_file(
         it,
-        FfiConverterByteArray.lower(`pubkey`),FfiConverterLong.lower(`guid`),FfiConverterString.lower(`name`),FfiConverterString.lower(`hash`),FfiConverterLong.lower(`size`),_status)
+        
+        FfiConverterByteArray.lower(`pubkey`),
+        FfiConverterLong.lower(`guid`),
+        FfiConverterString.lower(`name`),
+        FfiConverterString.lower(`hash`),
+        FfiConverterLong.lower(`size`),_status)
 }
     }
     
@@ -4737,6 +4973,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_reset_group_unread(
         it,
+        
         FfiConverterLong.lower(`chatId`),_status)
 }
     }
@@ -4762,7 +4999,12 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_save_draft(
         it,
-        FfiConverterInt.lower(`chatType`),FfiConverterLong.lower(`chatId`),FfiConverterOptionalString.lower(`text`),FfiConverterOptionalString.lower(`mediaUri`),FfiConverterInt.lower(`mediaType`),_status)
+        
+        FfiConverterInt.lower(`chatType`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterOptionalString.lower(`text`),
+        FfiConverterOptionalString.lower(`mediaUri`),
+        FfiConverterInt.lower(`mediaType`),_status)
 }
     }
     
@@ -4775,7 +5017,14 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_save_group_chat(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterString.lower(`name`),FfiConverterString.lower(`description`),FfiConverterOptionalByteArray.lower(`avatarBytes`),FfiConverterByteArray.lower(`mediatorPubkey`),FfiConverterByteArray.lower(`ownerPubkey`),FfiConverterByteArray.lower(`sharedKey`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterString.lower(`name`),
+        FfiConverterString.lower(`description`),
+        FfiConverterOptionalByteArray.lower(`avatarBytes`),
+        FfiConverterByteArray.lower(`mediatorPubkey`),
+        FfiConverterByteArray.lower(`ownerPubkey`),
+        FfiConverterByteArray.lower(`sharedKey`),_status)
 }
     }
     
@@ -4788,7 +5037,16 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_save_group_invite(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterLong.lower(`inviteId`),FfiConverterByteArray.lower(`fromPubkey`),FfiConverterLong.lower(`timestamp`),FfiConverterString.lower(`name`),FfiConverterString.lower(`description`),FfiConverterOptionalByteArray.lower(`avatarBytes`),FfiConverterByteArray.lower(`encryptedData`),FfiConverterByteArray.lower(`mediatorPubkey`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`inviteId`),
+        FfiConverterByteArray.lower(`fromPubkey`),
+        FfiConverterLong.lower(`timestamp`),
+        FfiConverterString.lower(`name`),
+        FfiConverterString.lower(`description`),
+        FfiConverterOptionalByteArray.lower(`avatarBytes`),
+        FfiConverterByteArray.lower(`encryptedData`),
+        FfiConverterByteArray.lower(`mediatorPubkey`),_status)
 }
     }
     )
@@ -4802,7 +5060,13 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_save_peer_address(
         it,
-        FfiConverterByteArray.lower(`pubkey`),FfiConverterString.lower(`address`),FfiConverterInt.lower(`port`),FfiConverterInt.lower(`clientId`),FfiConverterInt.lower(`priority`),FfiConverterLong.lower(`expiration`),_status)
+        
+        FfiConverterByteArray.lower(`pubkey`),
+        FfiConverterString.lower(`address`),
+        FfiConverterInt.lower(`port`),
+        FfiConverterInt.lower(`clientId`),
+        FfiConverterInt.lower(`priority`),
+        FfiConverterLong.lower(`expiration`),_status)
 }
     }
     
@@ -4815,7 +5079,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_send_call_packet(
         it,
-        FfiConverterByteArray.lower(`pubkey`),FfiConverterByteArray.lower(`data`),_status)
+        
+        FfiConverterByteArray.lower(`pubkey`),
+        FfiConverterByteArray.lower(`data`),_status)
 }
     }
     
@@ -4828,7 +5094,11 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_send_contact_message(
         it,
-        FfiConverterByteArray.lower(`pubkey`),FfiConverterLong.lower(`replyTo`),FfiConverterString.lower(`text`),FfiConverterOptionalTypeAttachmentSpec.lower(`attachment`),_status)
+        
+        FfiConverterByteArray.lower(`pubkey`),
+        FfiConverterLong.lower(`replyTo`),
+        FfiConverterString.lower(`text`),
+        FfiConverterOptionalTypeAttachmentSpec.lower(`attachment`),_status)
 }
     }
     )
@@ -4842,7 +5112,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_send_contact_request(
         it,
-        FfiConverterByteArray.lower(`pubkey`),FfiConverterString.lower(`message`),_status)
+        
+        FfiConverterByteArray.lower(`pubkey`),
+        FfiConverterString.lower(`message`),_status)
 }
     }
     
@@ -4855,7 +5127,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_send_contact_response(
         it,
-        FfiConverterByteArray.lower(`pubkey`),FfiConverterBoolean.lower(`accepted`),_status)
+        
+        FfiConverterByteArray.lower(`pubkey`),
+        FfiConverterBoolean.lower(`accepted`),_status)
 }
     }
     
@@ -4868,6 +5142,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_send_group_call_audio(
         it,
+        
         FfiConverterByteArray.lower(`aacFrame`),_status)
 }
     }
@@ -4881,7 +5156,12 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_send_group_chat_message(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterLong.lower(`replyTo`),FfiConverterString.lower(`text`),FfiConverterOptionalTypeAttachmentSpec.lower(`attachment`),FfiConverterOptionalByteArray.lower(`fileServerPubkey`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`replyTo`),
+        FfiConverterString.lower(`text`),
+        FfiConverterOptionalTypeAttachmentSpec.lower(`attachment`),
+        FfiConverterOptionalByteArray.lower(`fileServerPubkey`),_status)
 }
     }
     )
@@ -4895,7 +5175,13 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_send_group_message(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterLong.lower(`guid`),FfiConverterLong.lower(`replyTo`),FfiConverterLong.lower(`sendTime`),FfiConverterInt.lower(`msgType`),FfiConverterByteArray.lower(`data`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`guid`),
+        FfiConverterLong.lower(`replyTo`),
+        FfiConverterLong.lower(`sendTime`),
+        FfiConverterInt.lower(`msgType`),
+        FfiConverterByteArray.lower(`data`),_status)
 }
     }
     )
@@ -4909,7 +5195,13 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_send_message(
         it,
-        FfiConverterByteArray.lower(`pubkey`),FfiConverterLong.lower(`guid`),FfiConverterLong.lower(`replyTo`),FfiConverterLong.lower(`sendTime`),FfiConverterInt.lower(`msgType`),FfiConverterByteArray.lower(`data`),_status)
+        
+        FfiConverterByteArray.lower(`pubkey`),
+        FfiConverterLong.lower(`guid`),
+        FfiConverterLong.lower(`replyTo`),
+        FfiConverterLong.lower(`sendTime`),
+        FfiConverterInt.lower(`msgType`),
+        FfiConverterByteArray.lower(`data`),_status)
 }
     }
     
@@ -4925,7 +5217,30 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_set_accept_only_from_contacts(
         it,
+        
         FfiConverterBoolean.lower(`onlyContacts`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Max attachment size (bytes) to fetch without asking the user, per
+     * source. 0 = never, -1 = always, positive = up to that many bytes.
+     * Applies to images, files, voice and video messages alike, and takes
+     * effect on the next inbound message. `start` re-seeds these from
+     * AppConfig, so pass the same values there.
+     */override fun `setAutoDownload`(`contacts`: kotlin.Long, `others`: kotlin.Long, `groups`: kotlin.Long)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mimir_fn_method_mimirapp_set_auto_download(
+        it,
+        
+        FfiConverterLong.lower(`contacts`),
+        FfiConverterLong.lower(`others`),
+        FfiConverterLong.lower(`groups`),_status)
 }
     }
     
@@ -4938,7 +5253,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_set_contact_muted(
         it,
-        FfiConverterLong.lower(`id`),FfiConverterBoolean.lower(`muted`),_status)
+        
+        FfiConverterLong.lower(`id`),
+        FfiConverterBoolean.lower(`muted`),_status)
 }
     }
     
@@ -4951,7 +5268,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_set_group_chat_muted(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterBoolean.lower(`muted`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterBoolean.lower(`muted`),_status)
 }
     }
     
@@ -4964,7 +5283,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_set_group_chat_read_only(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterBoolean.lower(`readOnly`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterBoolean.lower(`readOnly`),_status)
 }
     }
     
@@ -4977,7 +5298,10 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_set_group_message_delivered(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterLong.lower(`guid`),FfiConverterBoolean.lower(`delivered`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`guid`),
+        FfiConverterBoolean.lower(`delivered`),_status)
 }
     }
     
@@ -4990,7 +5314,10 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_set_group_message_read(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterLong.lower(`id`),FfiConverterBoolean.lower(`read`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`id`),
+        FfiConverterBoolean.lower(`read`),_status)
 }
     }
     
@@ -5003,7 +5330,10 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_set_message_delivered(
         it,
-        FfiConverterByteArray.lower(`contactPubkey`),FfiConverterLong.lower(`guid`),FfiConverterBoolean.lower(`delivered`),_status)
+        
+        FfiConverterByteArray.lower(`contactPubkey`),
+        FfiConverterLong.lower(`guid`),
+        FfiConverterBoolean.lower(`delivered`),_status)
 }
     }
     
@@ -5016,7 +5346,10 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_set_message_read(
         it,
-        FfiConverterLong.lower(`contactId`),FfiConverterLong.lower(`messageId`),FfiConverterBoolean.lower(`read`),_status)
+        
+        FfiConverterLong.lower(`contactId`),
+        FfiConverterLong.lower(`messageId`),
+        FfiConverterBoolean.lower(`read`),_status)
 }
     }
     
@@ -5028,6 +5361,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_set_network_online(
         it,
+        
         FfiConverterBoolean.lower(`online`),_status)
 }
     }
@@ -5045,6 +5379,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_set_priority(
         it,
+        
         FfiConverterUByte.lower(`priority`),_status)
 }
     }
@@ -5057,6 +5392,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_set_ygg_peers(
         it,
+        
         FfiConverterSequenceString.lower(`peers`),_status)
 }
     }
@@ -5070,7 +5406,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_start(
         it,
-        FfiConverterTypeAppConfig.lower(`config`),FfiConverterTypeAppEventListener.lower(`eventListener`),_status)
+        
+        FfiConverterTypeAppConfig.lower(`config`),
+        FfiConverterTypeAppEventListener.lower(`eventListener`),_status)
 }
     }
     
@@ -5083,6 +5421,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_start_call(
         it,
+        
         FfiConverterByteArray.lower(`pubkey`),_status)
 }
     }
@@ -5108,6 +5447,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_subscribe_to_chat(
         it,
+        
         FfiConverterLong.lower(`chatId`),_status)
 }
     }
@@ -5121,6 +5461,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_unblock_contact(
         it,
+        
         FfiConverterByteArray.lower(`pubkey`),_status)
 }
     }
@@ -5134,7 +5475,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_update_account_avatar(
         it,
-        FfiConverterInt.lower(`id`),FfiConverterByteArray.lower(`avatarBytes`),_status)
+        
+        FfiConverterInt.lower(`id`),
+        FfiConverterByteArray.lower(`avatarBytes`),_status)
 }
     }
     )
@@ -5148,7 +5491,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_update_account_info(
         it,
-        FfiConverterInt.lower(`id`),FfiConverterString.lower(`info`),_status)
+        
+        FfiConverterInt.lower(`id`),
+        FfiConverterString.lower(`info`),_status)
 }
     }
     
@@ -5161,7 +5506,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_update_account_name(
         it,
-        FfiConverterInt.lower(`id`),FfiConverterString.lower(`name`),_status)
+        
+        FfiConverterInt.lower(`id`),
+        FfiConverterString.lower(`name`),_status)
 }
     }
     
@@ -5174,7 +5521,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_update_contact_avatar(
         it,
-        FfiConverterLong.lower(`id`),FfiConverterByteArray.lower(`avatarBytes`),_status)
+        
+        FfiConverterLong.lower(`id`),
+        FfiConverterByteArray.lower(`avatarBytes`),_status)
 }
     }
     )
@@ -5188,7 +5537,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_update_contact_info(
         it,
-        FfiConverterLong.lower(`id`),FfiConverterString.lower(`info`),_status)
+        
+        FfiConverterLong.lower(`id`),
+        FfiConverterString.lower(`info`),_status)
 }
     }
     
@@ -5201,7 +5552,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_update_group_chat_avatar(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterByteArray.lower(`avatarBytes`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterByteArray.lower(`avatarBytes`),_status)
 }
     }
     )
@@ -5215,7 +5568,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_update_group_chat_description(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterString.lower(`description`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterString.lower(`description`),_status)
 }
     }
     
@@ -5228,7 +5583,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_update_group_chat_name(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterString.lower(`name`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterString.lower(`name`),_status)
 }
     }
     
@@ -5241,7 +5598,11 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_update_group_info(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterOptionalString.lower(`name`),FfiConverterOptionalString.lower(`description`),FfiConverterOptionalByteArray.lower(`avatar`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterOptionalString.lower(`name`),
+        FfiConverterOptionalString.lower(`description`),
+        FfiConverterOptionalByteArray.lower(`avatar`),_status)
 }
     }
     
@@ -5254,7 +5615,10 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_update_group_message_data(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterLong.lower(`guid`),FfiConverterByteArray.lower(`data`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`guid`),
+        FfiConverterByteArray.lower(`data`),_status)
 }
     }
     
@@ -5267,7 +5631,10 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_update_group_message_server_id(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterLong.lower(`guid`),FfiConverterLong.lower(`serverMsgId`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`guid`),
+        FfiConverterLong.lower(`serverMsgId`),_status)
 }
     }
     
@@ -5280,7 +5647,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_update_invite_status(
         it,
-        FfiConverterLong.lower(`inviteId`),FfiConverterInt.lower(`status`),_status)
+        
+        FfiConverterLong.lower(`inviteId`),
+        FfiConverterInt.lower(`status`),_status)
 }
     }
     
@@ -5293,7 +5662,12 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_update_member_info(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterByteArray.lower(`pubkey`),FfiConverterOptionalString.lower(`nickname`),FfiConverterOptionalString.lower(`info`),FfiConverterOptionalByteArray.lower(`avatarBytes`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterByteArray.lower(`pubkey`),
+        FfiConverterOptionalString.lower(`nickname`),
+        FfiConverterOptionalString.lower(`info`),
+        FfiConverterOptionalByteArray.lower(`avatarBytes`),_status)
 }
     }
     )
@@ -5307,7 +5681,11 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_update_member_online(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterByteArray.lower(`pubkey`),FfiConverterBoolean.lower(`online`),FfiConverterLong.lower(`lastSeen`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterByteArray.lower(`pubkey`),
+        FfiConverterBoolean.lower(`online`),
+        FfiConverterLong.lower(`lastSeen`),_status)
 }
     }
     
@@ -5320,7 +5698,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_update_members_bulk(
         it,
-        FfiConverterLong.lower(`chatId`),FfiConverterSequenceTypeMemberUpdate.lower(`members`),_status)
+        
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterSequenceTypeMemberUpdate.lower(`members`),_status)
 }
     }
     
@@ -5333,7 +5713,9 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_update_message_data(
         it,
-        FfiConverterLong.lower(`guid`),FfiConverterByteArray.lower(`data`),_status)
+        
+        FfiConverterLong.lower(`guid`),
+        FfiConverterByteArray.lower(`data`),_status)
 }
     }
     
@@ -5345,6 +5727,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_update_network_interfaces(
         it,
+        
         FfiConverterSequenceTypeAndroidNetworkInterface.lower(`interfaces`),_status)
 }
     }
@@ -5357,6 +5740,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_wait_for_peer_info(
         it,
+        
         FfiConverterULong.lower(`timeoutMs`),_status)
 }
     }
@@ -5377,6 +5761,7 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_constructor_mimirapp_open(
     
+        
         FfiConverterString.lower(`dataDir`),_status)
 }
     )
@@ -7297,7 +7682,7 @@ public object FfiConverterTypeSystemMessage : FfiConverterRustBuffer<SystemMessa
         }
     }
 
-    override fun allocationSize(value: SystemMessage) = when(value) {
+    override fun allocationSize(value: SystemMessage): ULong = when(value) {
         is SystemMessage.UserAdded -> {
             // Add the size for the Int that specifies the variant plus the size needed for all fields
             (
@@ -8837,7 +9222,9 @@ public object FfiConverterSequenceTypeStoredMessage: FfiConverterRustBuffer<List
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_func_decrypt_message(
     
-        FfiConverterByteArray.lower(`encrypted`),FfiConverterByteArray.lower(`sharedKey`),_status)
+        
+        FfiConverterByteArray.lower(`encrypted`),
+        FfiConverterByteArray.lower(`sharedKey`),_status)
 }
     )
     }
@@ -8852,7 +9239,9 @@ public object FfiConverterSequenceTypeStoredMessage: FfiConverterRustBuffer<List
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_func_decrypt_shared_key(
     
-        FfiConverterByteArray.lower(`encrypted`),FfiConverterByteArray.lower(`seed`),_status)
+        
+        FfiConverterByteArray.lower(`encrypted`),
+        FfiConverterByteArray.lower(`seed`),_status)
 }
     )
     }
@@ -8880,7 +9269,9 @@ public object FfiConverterSequenceTypeStoredMessage: FfiConverterRustBuffer<List
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_func_encrypt_message(
     
-        FfiConverterByteArray.lower(`plaintext`),FfiConverterByteArray.lower(`sharedKey`),_status)
+        
+        FfiConverterByteArray.lower(`plaintext`),
+        FfiConverterByteArray.lower(`sharedKey`),_status)
 }
     )
     }
@@ -8895,7 +9286,9 @@ public object FfiConverterSequenceTypeStoredMessage: FfiConverterRustBuffer<List
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_func_encrypt_shared_key(
     
-        FfiConverterByteArray.lower(`sharedKey`),FfiConverterByteArray.lower(`recipientEd25519Pubkey`),_status)
+        
+        FfiConverterByteArray.lower(`sharedKey`),
+        FfiConverterByteArray.lower(`recipientEd25519Pubkey`),_status)
 }
     )
     }
@@ -8935,6 +9328,7 @@ public object FfiConverterSequenceTypeStoredMessage: FfiConverterRustBuffer<List
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_func_keypair_from_seed(
     
+        
         FfiConverterByteArray.lower(`seed`),_status)
 }
     )
@@ -8948,6 +9342,7 @@ public object FfiConverterSequenceTypeStoredMessage: FfiConverterRustBuffer<List
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mimir_fn_func_load_config(
     
+        
         FfiConverterString.lower(`dataDir`),_status)
 }
     )
@@ -8963,6 +9358,7 @@ public object FfiConverterSequenceTypeStoredMessage: FfiConverterRustBuffer<List
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_func_parse_system_message(
     
+        
         FfiConverterByteArray.lower(`data`),_status)
 }
     )
@@ -8977,7 +9373,9 @@ public object FfiConverterSequenceTypeStoredMessage: FfiConverterRustBuffer<List
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_func_save_config(
     
-        FfiConverterString.lower(`dataDir`),FfiConverterTypeAppConfig.lower(`config`),_status)
+        
+        FfiConverterString.lower(`dataDir`),
+        FfiConverterTypeAppConfig.lower(`config`),_status)
 }
     
     

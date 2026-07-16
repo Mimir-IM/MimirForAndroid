@@ -2,6 +2,7 @@ package com.revertron.mimir.video
 
 import android.annotation.SuppressLint
 import android.util.Log
+import android.util.Range
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.Preview
@@ -70,7 +71,16 @@ class VideoMessageRecorder(
                         )
                     )
                     .build()
-                val capture = VideoCapture.withOutput(recorder)
+                // Capture at CAPTURE_FPS rather than the sensor's default 30.
+                // media3's encoder clamps any requested bitrate up to a floor
+                // proportional to width * height * frameRate, so the frame rate
+                // is one of only two levers on a take's final size (the other is
+                // VideoMessageTranscoder.SIZE) — see that class's docs. This is a
+                // target: CameraX picks the closest range the camera supports and
+                // falls back to its default if 24 isn't available.
+                val capture = VideoCapture.Builder(recorder)
+                    .setTargetFrameRate(Range(CAPTURE_FPS, CAPTURE_FPS))
+                    .build()
                 videoCapture = capture
 
                 provider.unbindAll()
@@ -127,5 +137,10 @@ class VideoMessageRecorder(
 
     companion object {
         private const val TAG = "VideoMessageRecorder"
+
+        /** Capture frame rate. Kept below the sensor default of 30 to lower the
+         *  encoder bitrate floor the transcode is subject to; 24 still reads as
+         *  motion for a short talking-head clip. */
+        const val CAPTURE_FPS = 24
     }
 }
