@@ -78,8 +78,9 @@ class SplashActivity : Activity() {
         // navigation (drafts, scroll position, etc).
         val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val existing = am.appTasks.firstOrNull { task ->
-            val top = task.taskInfo.topActivity ?: task.taskInfo.baseActivity
-            val base = task.taskInfo.baseActivity
+            val info = task.taskInfo
+            val top = info?.topActivity ?: info?.baseActivity
+            val base = info?.baseActivity
             // We only resume tasks whose root belongs to this app and isn't
             // SplashActivity itself. `appTasks` includes the current task,
             // which we skip.
@@ -90,7 +91,7 @@ class SplashActivity : Activity() {
                 top.packageName == packageName
         }
         if (existing != null) {
-            Log.i(TAG, "resuming existing task rooted at ${existing.taskInfo.baseActivity?.className}")
+            Log.i(TAG, "resuming existing task rooted at ${existing.taskInfo?.baseActivity?.className}")
             existing.moveToFront()
             finish()
             return
