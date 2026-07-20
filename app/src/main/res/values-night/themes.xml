@@ -9,8 +9,14 @@
         <item name="colorSecondary">@color/mimir_dark</item>
         <item name="colorSecondaryVariant">@color/mimir_light</item>
         <item name="colorOnSecondary">@color/black</item>
-        <!-- Status bar color. -->
+        <!-- Status bar color. Ignored on Android 15+ (targetSdk 35) unless the
+             edge-to-edge opt-out below is in effect. -->
         <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
+        <!-- Must be kept in sync with values/themes.xml — this file redefines
+             Theme.Mimir wholesale, and night mode outranks the version qualifier, so
+             dark mode would otherwise miss the opt-out entirely. See that file for why
+             this is a stopgap. -->
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
         <!-- Customize your theme here. -->
         <item name="android:textColorPrimary">@color/white</item>
         <item name="android:textColor">@color/white</item>

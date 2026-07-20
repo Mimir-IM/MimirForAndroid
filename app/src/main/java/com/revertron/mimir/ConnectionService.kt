@@ -1,11 +1,13 @@
 package com.revertron.mimir
 
 import android.Manifest
+import android.app.Notification
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
@@ -453,8 +455,17 @@ class ConnectionService : Service() {
     /** Set while we are the initiator of an outgoing call.  Cleared on IN_CALL or HANGUP.
      *  Used to retry startCall() when the peer reconnects mid-call. */
     private var outgoingCallPubkey: ByteArray? = null
+    /** Written from the Rust callback (Tokio) thread, read by the notification updater
+     *  thread in currentForegroundTypes(). Volatile so the updater can't see a stale
+     *  null mid-call and strip the `microphone` FGS type out from under the mic. */
+    @Volatile
     private var activeAudioSender: com.revertron.mimir.calls.AudioSender? = null
     private var activeAudioReceiver: com.revertron.mimir.calls.AudioReceiver? = null
+    /** Last notification passed to startForeground, so refreshForegroundTypes() can
+     *  re-assert the FGS with a new type set without rebuilding it. Cross-thread for
+     *  the same reason as activeAudioSender. */
+    @Volatile
+    private var lastForegroundNotification: Notification? = null
 
     // Peer status cache for query responses
     private val peerStatuses = HashMap<String, PeerStatus>()
@@ -508,7 +519,7 @@ class ConnectionService : Service() {
                         val mediators = listOf(MediatorManager.getDefaultMediatorPubkey())
 
                         val n = NotificationHelper.createForegroundServiceNotification(this, State.Offline, "", 0)
-                        startForeground(1, n)
+                        startForegroundWithTypes(n)
 
                         // Auto-download caps from Settings ("Receive settings").
                         // Hardcoding these here would make those three options
@@ -563,10 +574,10 @@ class ConnectionService : Service() {
                                     if (currentPeer.uri != null && currentPeer.cost > 0u) {
                                         val peerHost = extractHost(currentPeer.uri!!)
                                         val nn = NotificationHelper.createForegroundServiceNotification(this@ConnectionService, State.Online, peerHost, currentPeer.cost.toInt())
-                                        startForeground(1, nn)
+                                        startForegroundWithTypes(nn)
                                     } else {
                                         val nn = NotificationHelper.createForegroundServiceNotification(this@ConnectionService, State.Offline, "", 0)
-                                        startForeground(1, nn)
+                                        startForegroundWithTypes(nn)
                                     }
                                 } ?: sleep(2000)
                             }
@@ -1127,6 +1138,41 @@ class ConnectionService : Service() {
     // Only Android-specific helpers remain below.
 
 
+    /** The FGS types this service holds. `microphone` is while-in-use: holding it at
+     *  rest would make every background start (BootUpReceiver, NetState) throw, so it
+     *  is added only while an answered call is actually recording. Keep this the single
+     *  source of truth — the notification updater re-calls startForeground every ~15s
+     *  and would otherwise strip the type mid-call. */
+    private fun currentForegroundTypes(): Int {
+        var types = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING
+        if (activeAudioSender != null) {
+            types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+        }
+        return types
+    }
+
+    private fun startForegroundWithTypes(notification: Notification) {
+        lastForegroundNotification = notification
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startForeground(1, notification, currentForegroundTypes())
+        } else {
+            startForeground(1, notification)
+        }
+    }
+
+    /** Re-asserts the FGS so the `microphone` type is added or dropped as a call starts
+     *  and ends. Safe to no-op before the first startForeground. A failure here must not
+     *  kill the service — the call simply proceeds without the type escalation. */
+    private fun refreshForegroundTypes() {
+        val n = lastForegroundNotification ?: return
+        try {
+            startForegroundWithTypes(n)
+        } catch (e: Exception) {
+            Log.e(TAG, "Could not update FGS types: ${e.message}", e)
+        }
+    }
+
     private fun startAudioSession(pubkey: ByteArray) {
         stopAudioSession()
         val receiver = com.revertron.mimir.calls.AudioReceiver()
@@ -1137,14 +1183,19 @@ class ConnectionService : Service() {
             val sender = com.revertron.mimir.calls.AudioSender(app, pubkey)
             activeAudioSender = sender
             sender.start()
+            // Only now do we hold the mic; CallStatus.IN_CALL means the call was
+            // answered, so CallActivity is up and we satisfy while-in-use.
+            refreshForegroundTypes()
         }
     }
 
     private fun stopAudioSession() {
+        val hadSender = activeAudioSender != null
         activeAudioSender?.stopSender()
         activeAudioSender = null
         activeAudioReceiver?.stopReceiver()
         activeAudioReceiver = null
+        if (hadSender) refreshForegroundTypes()
     }
 
     private fun broadcastFileProgress(guid: Long, bytes: Long, total: Long, isUpload: Boolean) {

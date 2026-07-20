@@ -9,8 +9,18 @@
         <item name="colorSecondary">@color/mimir_dark</item>
         <item name="colorSecondaryVariant">@color/mimir_light</item>
         <item name="colorOnSecondary">@color/black</item>
-        <!-- Status bar color. -->
+        <!-- Status bar color. Ignored on Android 15+ (targetSdk 35) unless the
+             edge-to-edge opt-out below is in effect. -->
         <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
+        <!-- STOPGAP: Android 15 forces edge-to-edge for targetSdk 35, which draws the
+             toolbar under the status bar. Opting out restores the old behaviour, but
+             the flag is deprecated and IGNORED from targetSdk 36 — before bumping to
+             36 we must consume window insets for real (BaseActivity covers 30 of 33
+             activities; Chat/Picture/Call and the 4 non-BaseActivity screens need
+             individual handling). Ignored below API 35, so no -v35 qualifier: night
+             mode outranks version in resource resolution, so a values-v35 file would
+             lose to values-night on exactly the dark-mode case this has to fix. -->
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
         <!-- Customize your theme here. -->
         <item name="android:textColorPrimary">@color/black</item>
         <item name="android:textColor">@color/black</item>

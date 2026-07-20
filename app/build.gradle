@@ -10,8 +10,8 @@ android {
         applicationId "com.revertron.mimir"
         minSdk 23
         targetSdk 35
-        versionCode 303001 // 3.00.000
-        versionName "3.3.1"
+        versionCode 303002 // 3.00.000
+        versionName "3.3.2"
         resourceConfigurations += ['en', 'ru']
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -39,11 +39,13 @@ android {
     }
     packagingOptions {
         jniLibs {
-            useLegacyPackaging false
+            useLegacyPackaging true
         }
         resources {
             excludes += [
-                    'org/bouncycastle/pqc/crypto/picnic/*.*',
+                    // BC moved picnic from pqc/crypto/ to pqc/legacy/ in 1.85;
+                    // match both so a future move doesn't silently re-add ~1.2MB.
+                    'org/bouncycastle/pqc/**/picnic/*.*',
                     'META-INF/*.version',
                     'META-INF/*.SF',
                     'META-INF/*.RSA',
@@ -74,7 +76,7 @@ dependencies {
     implementation 'androidx.exifinterface:exifinterface:1.4.2'
     implementation 'com.google.android.material:material:1.14.0'
 
-    implementation 'org.bouncycastle:bcprov-jdk18on:1.82'
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.85'
     implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
     implementation 'com.github.chrisbanes:PhotoView:2.3.0'
     implementation 'at.yawk.lz4:lz4-java:1.11.1'

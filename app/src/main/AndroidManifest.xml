@@ -9,7 +9,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- dataSync is for UpdateService/MigrationService only; ConnectionService must
+         not use it — Android 15 caps dataSync FGS at ~6h/24h and it runs always-on. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
@@ -34,7 +38,6 @@
         android:appCategory="social"
         android:largeHeap="true"
         android:persistent="true"
-        android:extractNativeLibs="true"
         android:theme="@style/Theme.Mimir"
         android:name=".App"
         tools:targetApi="31">
@@ -206,11 +209,16 @@
 
         <activity android:name=".ContactSelectorActivity" android:exported="false" />
 
+        <!-- No `phoneCall`: that type needs ROLE_DIALER or MANAGE_OWN_CALLS, and this
+             app does its own audio over Yggdrasil rather than integrating with Telecom.
+             No `dataSync`: Android 15 caps it at ~6h/24h and this service is always-on.
+             `microphone` is while-in-use, so it is NOT held at rest — startForeground
+             passes an explicit type set and only adds it once a call is answered. -->
         <service android:name=".ConnectionService"
             android:enabled="true"
             android:exported="false"
             android:stopWithTask="false"
-            android:foregroundServiceType="connectedDevice|phoneCall|dataSync|remoteMessaging|microphone" />
+            android:foregroundServiceType="connectedDevice|remoteMessaging|microphone" />
 
         <service android:name=".UpdateService"
             android:enabled="true"
