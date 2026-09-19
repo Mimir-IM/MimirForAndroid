@@ -42,6 +42,7 @@ class ContactRequestsActivity : BaseActivity(), ContactRequestsAdapter.Listener 
     override fun onAccept(request: StoredContactRequest) {
         val storage = getMimir()
         storage.acceptContactRequest(request.id)
+        NotificationHelper.cancelContactRequestNotification(this, request.id)
 
         // Send acceptance response to the peer via ConnectionService
         startService(Intent(this, ConnectionService::class.java).apply {
@@ -57,6 +58,7 @@ class ContactRequestsActivity : BaseActivity(), ContactRequestsAdapter.Listener 
     override fun onDecline(request: StoredContactRequest) {
         val storage = getMimir()
         storage.deleteContactRequest(request.id)
+        NotificationHelper.cancelContactRequestNotification(this, request.id)
 
         startService(Intent(this, ConnectionService::class.java).apply {
             putExtra("command", "send_contact_response")

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/set_default_mediator" android:title="@string/mediator_use_for_new_chats" />
+    <item android:id="@+id/rename_mediator" android:title="@string/rename_mediator" />
+    <item android:id="@+id/copy_mediator" android:title="@string/menu_copy" />
+    <item android:id="@+id/delete_mediator" android:title="@string/menu_delete" />
+</menu>

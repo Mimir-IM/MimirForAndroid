@@ -53,7 +53,7 @@ class ReceiveSettingsActivity : BaseActivity(), SettingsAdapter.Listener {
 
     override fun onItemClicked(id: Int) {
         when (id) {
-            R.string.accept_messages_from -> showAcceptMessagesDialog()
+            R.string.contact_requests_from -> showContactRequestsDialog()
             R.string.auto_download_contacts -> {
                 showAutoDownloadDialog(SettingsData.KEY_AUTO_DOWNLOAD_CONTACTS, R.string.auto_download_contacts, SettingsData.DEFAULT_AUTO_DOWNLOAD_CONTACTS)
             }
@@ -98,27 +98,27 @@ class ReceiveSettingsActivity : BaseActivity(), SettingsAdapter.Listener {
             .show()
     }
 
-    private fun showAcceptMessagesDialog() {
+    private fun showContactRequestsDialog() {
         val options = arrayOf(
-            getString(R.string.accept_from_everyone),
-            getString(R.string.accept_from_contacts_only)
+            getString(R.string.contact_requests_from_everyone),
+            getString(R.string.contact_requests_from_nobody)
         )
-        val current = preferences.getString(SettingsData.KEY_ACCEPT_MESSAGES, "everyone")
-        val selected = if (current == "contacts") 1 else 0
+        val current = preferences.getString(SettingsData.KEY_CONTACT_REQUESTS_FROM, "everyone")
+        val selected = if (current == "nobody") 1 else 0
 
         val wrapper = ContextThemeWrapper(this, R.style.MimirDialog)
         AlertDialog.Builder(wrapper)
-            .setTitle(getString(R.string.accept_messages_from))
+            .setTitle(getString(R.string.contact_requests_from))
             .setSingleChoiceItems(options, selected) { dialog, which ->
-                val value = if (which == 1) "contacts" else "everyone"
+                val value = if (which == 1) "nobody" else "everyone"
                 preferences.edit().apply {
-                    putString(SettingsData.KEY_ACCEPT_MESSAGES, value)
+                    putString(SettingsData.KEY_CONTACT_REQUESTS_FROM, value)
                     commit()
                 }
                 // Push the new value through to the Rust gate immediately.
                 // Without this the toggle is purely cosmetic until the
                 // process restarts and ConnectionService re-reads the pref.
-                App.app.mimirApp?.setAcceptOnlyFromContacts(value == "contacts")
+                App.app.mimirApp?.setBlockStrangerContactRequests(value == "nobody")
                 dialog.dismiss()
                 refreshList()
             }

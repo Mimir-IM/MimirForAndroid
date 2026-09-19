@@ -361,10 +361,10 @@
     <string name="audio_playback">Воспроизведение аудио</string>
     <string name="channel_name_audio_playback">Воспроизведение аудио</string>
     <string name="channel_description_audio_playback">Управление воспроизведением аудио</string>
-    <string name="accept_messages_from">Принимать сообщения от</string>
-    <string name="accept_messages_from_desc">Выберите кто может вам писать.</string>
-    <string name="accept_from_everyone">Кто угодно</string>
-    <string name="accept_from_contacts_only">Только контакты</string>
+    <string name="contact_requests_from">Кто может отправлять вам запросы контакта</string>
+    <string name="contact_requests_from_desc">Выберите, кто может проситься к вам в контакты.</string>
+    <string name="contact_requests_from_everyone">Кто угодно</string>
+    <string name="contact_requests_from_nobody">Никто</string>
     <string name="contact_requests">Добавления в контакты</string>
     <string name="no_contact_requests">Нет запросов на добавление в контакты</string>
     <string name="contact_requests_snackbar">У вас %d запрос(ов) на добавление в контакты</string>
@@ -376,6 +376,14 @@
     <string name="add_and_send_request">Добавить контакт и послать запрос</string>
     <string name="contact_request_accepted">Запрос контакта одобрен</string>
     <string name="contact_request_declined">Запрос контакта отклонён</string>
+
+    <string name="contact_request_notification_title">Новый запрос контакта</string>
+    <string name="contact_request_notification_text">%1$s хочет добавить вас в контакты</string>
+    <string name="contact_request_pending_short">Ожидание…</string>
+    <string name="contact_request_declined_short">Запрос отклонён</string>
+    <string name="contact_request_pending_banner">Запрос на добавление отправлен, ожидайте ответа</string>
+    <string name="contact_request_declined_banner">Этот контакт отклонил ваш запрос на добавление</string>
+
     <string name="receive_settings">Настройки приёма</string>
     <string name="receive_settings_desc">Приём сообщений, лимиты авто-получения</string>
     <string name="auto_download_contacts">Авто-получение файлов от контактов</string>
@@ -411,4 +419,28 @@
     <string name="sort_by_size">Сортировать по размеру</string>
     <string name="sort_by_date">Сортировать по дате</string>
     <string name="local_peer_discovery">Поиск локальных узлов</string>
+    <string name="mediators">Медиаторы</string>
+    <string name="mediators_desc">Серверы, на которых живут ваши групповые чаты. Выберите, где создавать новые.</string>
+    <string name="add_mediator">Добавить медиатор</string>
+    <string name="rename_mediator">Переименовать медиатор</string>
+    <string name="mediator_pubkey_label">Публичный ключ:</string>
+    <string name="mediator_pubkey_hint">64 шестнадцатеричных символа</string>
+    <string name="mediator_name_label">Название (необязательно):</string>
+    <string name="mediator_name_hint">Семья, Работа, …</string>
+    <string name="mediator_unnamed">Без названия</string>
+    <string name="mediator_default_badge">По умолчанию для новых чатов</string>
+    <string name="mediator_use_for_new_chats">Использовать для новых чатов</string>
+    <string name="mediator_chats">Чатов: %d</string>
+    <string name="mediator_invalid_pubkey">Публичный ключ должен состоять из 64 шестнадцатеричных символов</string>
+    <string name="mediator_has_chats">На этом медиаторе ещё есть чаты (%d). Сначала выйдите из них.</string>
+    <string name="mediator_delete_confirm">Удалить этот медиатор? Новые групповые чаты больше не будут создаваться на нём.</string>
+    <string name="mediator_added">Медиатор добавлен</string>
+    <string name="no_mediator_configured">Медиатор не настроен. Добавьте его в Настройки → Дополнительно → Медиаторы.</string>
+    <string name="mediator_invitation">Ожидает приглашение в группу</string>
+    <string name="mediator_invitation_notification">%s приглашает вас в групповой чат на медиаторе, которым вы ещё не пользуетесь</string>
+    <string name="mediator_invitation_row">Приглашение от %s · нажмите, чтобы подключиться</string>
+    <string name="mediator_invitation_message">%1$s приглашает вас в групповой чат на этом медиаторе:\n\n%2$s\n\nПодключение раскроет ваш публичный ключ и сетевой адрес его владельцу. Само приглашение будет получено только после подключения.</string>
+    <string name="mediator_connect">Подключиться</string>
+    <string name="mediator_invitation_declined">Приглашение отклонено</string>
+    <string name="create_chat_on_mediator">Создать на медиаторе:</string>
 </resources>

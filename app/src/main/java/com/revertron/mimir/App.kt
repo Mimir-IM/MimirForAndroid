@@ -36,6 +36,29 @@ class App: Application() {
     var online: Boolean = false
     @Volatile var trackerAnnounced: Boolean = false
     @Volatile var mediatorStatus: MediatorStatus = MediatorStatus.Disconnected
+
+    /**
+     * Uppercase hex pubkeys of the mediators currently authenticated, kept per
+     * mediator because [mediatorStatus] collapses every server into one dot.
+     * Maintained by ConnectionService's mediator callbacks; read by
+     * MediatorsActivity to show which entries are actually online.
+     */
+    val connectedMediators: MutableSet<String> = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+
+    /**
+     * Recompute [mediatorStatus] from [connectedMediators].
+     *
+     * Call after every change to the set instead of assigning the enum
+     * directly: with several mediators registered, a drop from any one of them
+     * used to flip the indicator to Disconnected while the others were fine.
+     */
+    fun refreshMediatorStatus() {
+        mediatorStatus = if (connectedMediators.isEmpty()) {
+            MediatorStatus.Disconnected
+        } else {
+            MediatorStatus.Connected
+        }
+    }
     @Volatile var migrationNeeded: Boolean = false
     lateinit var callback: NetState
 

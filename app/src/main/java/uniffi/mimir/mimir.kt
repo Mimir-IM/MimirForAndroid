@@ -690,63 +690,66 @@ internal interface UniffiCallbackInterfaceAppEventListenerMethod12 : com.sun.jna
     fun callback(`uniffiHandle`: Long,`inviteId`: Long,`chatId`: Long,`fromPubkey`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceAppEventListenerMethod13 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`chatId`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`fromPubkey`: RustBuffer.ByValue,`mediatorPubkey`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceAppEventListenerMethod14 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`chatId`: Long,`pubkey`: RustBuffer.ByValue,`online`: Byte,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`chatId`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceAppEventListenerMethod15 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`mediatorPubkey`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`chatId`: Long,`pubkey`: RustBuffer.ByValue,`online`: Byte,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceAppEventListenerMethod16 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`mediatorPubkey`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceAppEventListenerMethod17 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`pubkey`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`mediatorPubkey`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceAppEventListenerMethod18 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`status`: RustBuffer.ByValue,`pubkey`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`pubkey`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceAppEventListenerMethod19 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`pubkey`: RustBuffer.ByValue,`data`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`status`: RustBuffer.ByValue,`pubkey`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceAppEventListenerMethod20 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`sessionId`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`pubkey`: RustBuffer.ByValue,`data`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceAppEventListenerMethod21 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`sessionId`: RustBuffer.ByValue,`participants`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`sessionId`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceAppEventListenerMethod22 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`sessionId`: RustBuffer.ByValue,`event`: Byte,`pubkey`: RustBuffer.ByValue,`displayName`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`sessionId`: RustBuffer.ByValue,`participants`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceAppEventListenerMethod23 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`sessionId`: RustBuffer.ByValue,`fromPubkey`: RustBuffer.ByValue,`seq`: Int,`aacFrame`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`sessionId`: RustBuffer.ByValue,`event`: Byte,`pubkey`: RustBuffer.ByValue,`displayName`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceAppEventListenerMethod24 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`code`: Byte,`message`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`sessionId`: RustBuffer.ByValue,`fromPubkey`: RustBuffer.ByValue,`seq`: Int,`aacFrame`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceAppEventListenerMethod25 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`code`: Byte,`message`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceAppEventListenerMethod26 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`guid`: Long,`bytesDone`: Long,`totalBytes`: Long,`isUpload`: Byte,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceAppEventListenerMethod27 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`pubkey`: RustBuffer.ByValue,`guid`: Long,`metaJson`: RustBuffer.ByValue,`filePath`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`guid`: Long,`bytesDone`: Long,`totalBytes`: Long,`isUpload`: Byte,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceAppEventListenerMethod28 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`chatId`: Long,`guid`: Long,`filePath`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`pubkey`: RustBuffer.ByValue,`guid`: Long,`metaJson`: RustBuffer.ByValue,`filePath`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceAppEventListenerMethod29 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`requestId`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`chatId`: Long,`guid`: Long,`filePath`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceAppEventListenerMethod30 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`pubkey`: RustBuffer.ByValue,`accepted`: Byte,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`requestId`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceAppEventListenerMethod31 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`pubkey`: RustBuffer.ByValue,`accepted`: Byte,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+}
+internal interface UniffiCallbackInterfaceAppEventListenerMethod32 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`ok`: Byte,`ttl`: Int,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
-@Structure.FieldOrder("uniffiFree", "uniffiClone", "onConnectivityChanged", "onMessageReceived", "onMessageDelivered", "onContactConnected", "onContactDisconnected", "onGroupMessageReceived", "onGroupMessageDeleted", "onGroupMessageDelivered", "onOutgoingMessageStored", "onMessagesSynced", "onDraftSynced", "onGroupChatStatus", "onGroupInviteReceived", "onGroupMembersChanged", "onGroupMemberOnline", "onMediatorAuthenticated", "onMediatorDisconnected", "onIncomingCall", "onCallStatusChanged", "onCallPacket", "onGroupCallJoined", "onGroupCallParticipants", "onGroupCallParticipantEvent", "onGroupCallAudio", "onGroupCallError", "onGroupCallDisconnected", "onFileProgress", "onFileReceived", "onFileDownloaded", "onContactRequestReceived", "onContactResponse", "onTrackerAnnounce")
+@Structure.FieldOrder("uniffiFree", "uniffiClone", "onConnectivityChanged", "onMessageReceived", "onMessageDelivered", "onContactConnected", "onContactDisconnected", "onGroupMessageReceived", "onGroupMessageDeleted", "onGroupMessageDelivered", "onOutgoingMessageStored", "onMessagesSynced", "onDraftSynced", "onGroupChatStatus", "onGroupInviteReceived", "onMediatorInvitation", "onGroupMembersChanged", "onGroupMemberOnline", "onMediatorAuthenticated", "onMediatorDisconnected", "onIncomingCall", "onCallStatusChanged", "onCallPacket", "onGroupCallJoined", "onGroupCallParticipants", "onGroupCallParticipantEvent", "onGroupCallAudio", "onGroupCallError", "onGroupCallDisconnected", "onFileProgress", "onFileReceived", "onFileDownloaded", "onContactRequestReceived", "onContactResponse", "onTrackerAnnounce")
 internal open class UniffiVTableCallbackInterfaceAppEventListener(
     @JvmField internal var `uniffiFree`: UniffiCallbackInterfaceFree? = null,
     @JvmField internal var `uniffiClone`: UniffiCallbackInterfaceClone? = null,
@@ -763,25 +766,26 @@ internal open class UniffiVTableCallbackInterfaceAppEventListener(
     @JvmField internal var `onDraftSynced`: UniffiCallbackInterfaceAppEventListenerMethod10? = null,
     @JvmField internal var `onGroupChatStatus`: UniffiCallbackInterfaceAppEventListenerMethod11? = null,
     @JvmField internal var `onGroupInviteReceived`: UniffiCallbackInterfaceAppEventListenerMethod12? = null,
-    @JvmField internal var `onGroupMembersChanged`: UniffiCallbackInterfaceAppEventListenerMethod13? = null,
-    @JvmField internal var `onGroupMemberOnline`: UniffiCallbackInterfaceAppEventListenerMethod14? = null,
-    @JvmField internal var `onMediatorAuthenticated`: UniffiCallbackInterfaceAppEventListenerMethod15? = null,
-    @JvmField internal var `onMediatorDisconnected`: UniffiCallbackInterfaceAppEventListenerMethod16? = null,
-    @JvmField internal var `onIncomingCall`: UniffiCallbackInterfaceAppEventListenerMethod17? = null,
-    @JvmField internal var `onCallStatusChanged`: UniffiCallbackInterfaceAppEventListenerMethod18? = null,
-    @JvmField internal var `onCallPacket`: UniffiCallbackInterfaceAppEventListenerMethod19? = null,
-    @JvmField internal var `onGroupCallJoined`: UniffiCallbackInterfaceAppEventListenerMethod20? = null,
-    @JvmField internal var `onGroupCallParticipants`: UniffiCallbackInterfaceAppEventListenerMethod21? = null,
-    @JvmField internal var `onGroupCallParticipantEvent`: UniffiCallbackInterfaceAppEventListenerMethod22? = null,
-    @JvmField internal var `onGroupCallAudio`: UniffiCallbackInterfaceAppEventListenerMethod23? = null,
-    @JvmField internal var `onGroupCallError`: UniffiCallbackInterfaceAppEventListenerMethod24? = null,
-    @JvmField internal var `onGroupCallDisconnected`: UniffiCallbackInterfaceAppEventListenerMethod25? = null,
-    @JvmField internal var `onFileProgress`: UniffiCallbackInterfaceAppEventListenerMethod26? = null,
-    @JvmField internal var `onFileReceived`: UniffiCallbackInterfaceAppEventListenerMethod27? = null,
-    @JvmField internal var `onFileDownloaded`: UniffiCallbackInterfaceAppEventListenerMethod28? = null,
-    @JvmField internal var `onContactRequestReceived`: UniffiCallbackInterfaceAppEventListenerMethod29? = null,
-    @JvmField internal var `onContactResponse`: UniffiCallbackInterfaceAppEventListenerMethod30? = null,
-    @JvmField internal var `onTrackerAnnounce`: UniffiCallbackInterfaceAppEventListenerMethod31? = null,
+    @JvmField internal var `onMediatorInvitation`: UniffiCallbackInterfaceAppEventListenerMethod13? = null,
+    @JvmField internal var `onGroupMembersChanged`: UniffiCallbackInterfaceAppEventListenerMethod14? = null,
+    @JvmField internal var `onGroupMemberOnline`: UniffiCallbackInterfaceAppEventListenerMethod15? = null,
+    @JvmField internal var `onMediatorAuthenticated`: UniffiCallbackInterfaceAppEventListenerMethod16? = null,
+    @JvmField internal var `onMediatorDisconnected`: UniffiCallbackInterfaceAppEventListenerMethod17? = null,
+    @JvmField internal var `onIncomingCall`: UniffiCallbackInterfaceAppEventListenerMethod18? = null,
+    @JvmField internal var `onCallStatusChanged`: UniffiCallbackInterfaceAppEventListenerMethod19? = null,
+    @JvmField internal var `onCallPacket`: UniffiCallbackInterfaceAppEventListenerMethod20? = null,
+    @JvmField internal var `onGroupCallJoined`: UniffiCallbackInterfaceAppEventListenerMethod21? = null,
+    @JvmField internal var `onGroupCallParticipants`: UniffiCallbackInterfaceAppEventListenerMethod22? = null,
+    @JvmField internal var `onGroupCallParticipantEvent`: UniffiCallbackInterfaceAppEventListenerMethod23? = null,
+    @JvmField internal var `onGroupCallAudio`: UniffiCallbackInterfaceAppEventListenerMethod24? = null,
+    @JvmField internal var `onGroupCallError`: UniffiCallbackInterfaceAppEventListenerMethod25? = null,
+    @JvmField internal var `onGroupCallDisconnected`: UniffiCallbackInterfaceAppEventListenerMethod26? = null,
+    @JvmField internal var `onFileProgress`: UniffiCallbackInterfaceAppEventListenerMethod27? = null,
+    @JvmField internal var `onFileReceived`: UniffiCallbackInterfaceAppEventListenerMethod28? = null,
+    @JvmField internal var `onFileDownloaded`: UniffiCallbackInterfaceAppEventListenerMethod29? = null,
+    @JvmField internal var `onContactRequestReceived`: UniffiCallbackInterfaceAppEventListenerMethod30? = null,
+    @JvmField internal var `onContactResponse`: UniffiCallbackInterfaceAppEventListenerMethod31? = null,
+    @JvmField internal var `onTrackerAnnounce`: UniffiCallbackInterfaceAppEventListenerMethod32? = null,
 ) : Structure() {
     class UniffiByValue(
         `uniffiFree`: UniffiCallbackInterfaceFree? = null,
@@ -799,26 +803,27 @@ internal open class UniffiVTableCallbackInterfaceAppEventListener(
         `onDraftSynced`: UniffiCallbackInterfaceAppEventListenerMethod10? = null,
         `onGroupChatStatus`: UniffiCallbackInterfaceAppEventListenerMethod11? = null,
         `onGroupInviteReceived`: UniffiCallbackInterfaceAppEventListenerMethod12? = null,
-        `onGroupMembersChanged`: UniffiCallbackInterfaceAppEventListenerMethod13? = null,
-        `onGroupMemberOnline`: UniffiCallbackInterfaceAppEventListenerMethod14? = null,
-        `onMediatorAuthenticated`: UniffiCallbackInterfaceAppEventListenerMethod15? = null,
-        `onMediatorDisconnected`: UniffiCallbackInterfaceAppEventListenerMethod16? = null,
-        `onIncomingCall`: UniffiCallbackInterfaceAppEventListenerMethod17? = null,
-        `onCallStatusChanged`: UniffiCallbackInterfaceAppEventListenerMethod18? = null,
-        `onCallPacket`: UniffiCallbackInterfaceAppEventListenerMethod19? = null,
-        `onGroupCallJoined`: UniffiCallbackInterfaceAppEventListenerMethod20? = null,
-        `onGroupCallParticipants`: UniffiCallbackInterfaceAppEventListenerMethod21? = null,
-        `onGroupCallParticipantEvent`: UniffiCallbackInterfaceAppEventListenerMethod22? = null,
-        `onGroupCallAudio`: UniffiCallbackInterfaceAppEventListenerMethod23? = null,
-        `onGroupCallError`: UniffiCallbackInterfaceAppEventListenerMethod24? = null,
-        `onGroupCallDisconnected`: UniffiCallbackInterfaceAppEventListenerMethod25? = null,
-        `onFileProgress`: UniffiCallbackInterfaceAppEventListenerMethod26? = null,
-        `onFileReceived`: UniffiCallbackInterfaceAppEventListenerMethod27? = null,
-        `onFileDownloaded`: UniffiCallbackInterfaceAppEventListenerMethod28? = null,
-        `onContactRequestReceived`: UniffiCallbackInterfaceAppEventListenerMethod29? = null,
-        `onContactResponse`: UniffiCallbackInterfaceAppEventListenerMethod30? = null,
-        `onTrackerAnnounce`: UniffiCallbackInterfaceAppEventListenerMethod31? = null,
-    ): UniffiVTableCallbackInterfaceAppEventListener(`uniffiFree`,`uniffiClone`,`onConnectivityChanged`,`onMessageReceived`,`onMessageDelivered`,`onContactConnected`,`onContactDisconnected`,`onGroupMessageReceived`,`onGroupMessageDeleted`,`onGroupMessageDelivered`,`onOutgoingMessageStored`,`onMessagesSynced`,`onDraftSynced`,`onGroupChatStatus`,`onGroupInviteReceived`,`onGroupMembersChanged`,`onGroupMemberOnline`,`onMediatorAuthenticated`,`onMediatorDisconnected`,`onIncomingCall`,`onCallStatusChanged`,`onCallPacket`,`onGroupCallJoined`,`onGroupCallParticipants`,`onGroupCallParticipantEvent`,`onGroupCallAudio`,`onGroupCallError`,`onGroupCallDisconnected`,`onFileProgress`,`onFileReceived`,`onFileDownloaded`,`onContactRequestReceived`,`onContactResponse`,`onTrackerAnnounce`,), Structure.ByValue
+        `onMediatorInvitation`: UniffiCallbackInterfaceAppEventListenerMethod13? = null,
+        `onGroupMembersChanged`: UniffiCallbackInterfaceAppEventListenerMethod14? = null,
+        `onGroupMemberOnline`: UniffiCallbackInterfaceAppEventListenerMethod15? = null,
+        `onMediatorAuthenticated`: UniffiCallbackInterfaceAppEventListenerMethod16? = null,
+        `onMediatorDisconnected`: UniffiCallbackInterfaceAppEventListenerMethod17? = null,
+        `onIncomingCall`: UniffiCallbackInterfaceAppEventListenerMethod18? = null,
+        `onCallStatusChanged`: UniffiCallbackInterfaceAppEventListenerMethod19? = null,
+        `onCallPacket`: UniffiCallbackInterfaceAppEventListenerMethod20? = null,
+        `onGroupCallJoined`: UniffiCallbackInterfaceAppEventListenerMethod21? = null,
+        `onGroupCallParticipants`: UniffiCallbackInterfaceAppEventListenerMethod22? = null,
+        `onGroupCallParticipantEvent`: UniffiCallbackInterfaceAppEventListenerMethod23? = null,
+        `onGroupCallAudio`: UniffiCallbackInterfaceAppEventListenerMethod24? = null,
+        `onGroupCallError`: UniffiCallbackInterfaceAppEventListenerMethod25? = null,
+        `onGroupCallDisconnected`: UniffiCallbackInterfaceAppEventListenerMethod26? = null,
+        `onFileProgress`: UniffiCallbackInterfaceAppEventListenerMethod27? = null,
+        `onFileReceived`: UniffiCallbackInterfaceAppEventListenerMethod28? = null,
+        `onFileDownloaded`: UniffiCallbackInterfaceAppEventListenerMethod29? = null,
+        `onContactRequestReceived`: UniffiCallbackInterfaceAppEventListenerMethod30? = null,
+        `onContactResponse`: UniffiCallbackInterfaceAppEventListenerMethod31? = null,
+        `onTrackerAnnounce`: UniffiCallbackInterfaceAppEventListenerMethod32? = null,
+    ): UniffiVTableCallbackInterfaceAppEventListener(`uniffiFree`,`uniffiClone`,`onConnectivityChanged`,`onMessageReceived`,`onMessageDelivered`,`onContactConnected`,`onContactDisconnected`,`onGroupMessageReceived`,`onGroupMessageDeleted`,`onGroupMessageDelivered`,`onOutgoingMessageStored`,`onMessagesSynced`,`onDraftSynced`,`onGroupChatStatus`,`onGroupInviteReceived`,`onMediatorInvitation`,`onGroupMembersChanged`,`onGroupMemberOnline`,`onMediatorAuthenticated`,`onMediatorDisconnected`,`onIncomingCall`,`onCallStatusChanged`,`onCallPacket`,`onGroupCallJoined`,`onGroupCallParticipants`,`onGroupCallParticipantEvent`,`onGroupCallAudio`,`onGroupCallError`,`onGroupCallDisconnected`,`onFileProgress`,`onFileReceived`,`onFileDownloaded`,`onContactRequestReceived`,`onContactResponse`,`onTrackerAnnounce`,), Structure.ByValue
 
    internal fun uniffiSetValue(other: UniffiVTableCallbackInterfaceAppEventListener) {
         `uniffiFree` = other.`uniffiFree`
@@ -836,6 +841,7 @@ internal open class UniffiVTableCallbackInterfaceAppEventListener(
         `onDraftSynced` = other.`onDraftSynced`
         `onGroupChatStatus` = other.`onGroupChatStatus`
         `onGroupInviteReceived` = other.`onGroupInviteReceived`
+        `onMediatorInvitation` = other.`onMediatorInvitation`
         `onGroupMembersChanged` = other.`onGroupMembersChanged`
         `onGroupMemberOnline` = other.`onGroupMemberOnline`
         `onMediatorAuthenticated` = other.`onMediatorAuthenticated`
@@ -907,6 +913,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_accept_group_invite(
     ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_accept_mediator_invitation(
+    ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_add_contact(
     ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_add_contact_request(
@@ -914,6 +922,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_mimir_checksum_method_mimirapp_add_group_message(
     ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_add_local_message(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_add_mediator(
     ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_add_message(
     ): Int
@@ -949,6 +959,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_create_group_call(
     ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_decline_mediator_invitation(
+    ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_delete_contact_request(
     ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_delete_draft(
@@ -962,6 +974,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_mimir_checksum_method_mimirapp_delete_group_message_by_guid(
     ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_delete_invite(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_delete_mediator(
     ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_delete_member(
     ): Int
@@ -1003,6 +1017,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_get_contacts_with_unsent(
     ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_default_mediator(
+    ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_get_draft(
     ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_get_first_unread_group_message_id(
@@ -1037,6 +1053,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_get_max_server_msg_id(
     ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_mediator_invitations(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_mediators(
+    ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_get_member_count(
     ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_get_member_info(
@@ -1054,6 +1074,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_mimir_checksum_method_mimirapp_get_messages(
     ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_get_online_member_count(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_get_outgoing_request_status(
     ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_get_peer_addresses(
     ): Int
@@ -1117,6 +1139,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_rename_contact(
     ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_rename_mediator(
+    ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_request_file(
     ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_reset_group_unread(
@@ -1147,11 +1171,13 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_send_message(
     ): Int
-    external fun uniffi_mimir_checksum_method_mimirapp_set_accept_only_from_contacts(
-    ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_set_auto_download(
     ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_set_block_stranger_contact_requests(
+    ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_set_contact_muted(
+    ): Int
+    external fun uniffi_mimir_checksum_method_mimirapp_set_default_mediator(
     ): Int
     external fun uniffi_mimir_checksum_method_mimirapp_set_group_chat_muted(
     ): Int
@@ -1245,6 +1271,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_mimir_checksum_method_appeventlistener_on_group_invite_received(
     ): Int
+    external fun uniffi_mimir_checksum_method_appeventlistener_on_mediator_invitation(
+    ): Int
     external fun uniffi_mimir_checksum_method_appeventlistener_on_group_members_changed(
     ): Int
     external fun uniffi_mimir_checksum_method_appeventlistener_on_group_member_online(
@@ -1312,6 +1340,8 @@ internal object UniffiLib {
     ): Long
     external fun uniffi_mimir_fn_method_mimirapp_accept_group_invite(`ptr`: Long,`inviteId`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_accept_mediator_invitation(`ptr`: Long,`mediatorPubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_mimir_fn_method_mimirapp_add_contact(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_mimir_fn_method_mimirapp_add_contact_request(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,`nickname`: RustBuffer.ByValue,`info`: RustBuffer.ByValue,`avatarBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1320,6 +1350,8 @@ internal object UniffiLib {
     ): Long
     external fun uniffi_mimir_fn_method_mimirapp_add_local_message(`ptr`: Long,`contactId`: Long,`guid`: Long,`replyTo`: Long,`incoming`: Byte,`delivered`: Byte,`sendTime`: Long,`editTime`: Long,`msgType`: Int,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
+    external fun uniffi_mimir_fn_method_mimirapp_add_mediator(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_mimir_fn_method_mimirapp_add_message(`ptr`: Long,`contactPubkey`: RustBuffer.ByValue,`guid`: Long,`replyTo`: Long,`incoming`: Byte,`delivered`: Byte,`sendTime`: Long,`editTime`: Long,`msgType`: Int,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_mimir_fn_method_mimirapp_announce_to_trackers(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1350,10 +1382,12 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_mimir_fn_method_mimirapp_connect_to_contact(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_mimir_fn_method_mimirapp_create_group(`ptr`: Long,`name`: RustBuffer.ByValue,`description`: RustBuffer.ByValue,`avatar`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_mimir_fn_method_mimirapp_create_group(`ptr`: Long,`mediatorPubkey`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`description`: RustBuffer.ByValue,`avatar`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_mimir_fn_method_mimirapp_create_group_call(`ptr`: Long,`callMediatorPubkey`: RustBuffer.ByValue,`mode`: Byte,`displayName`: RustBuffer.ByValue,`audioConfig`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_decline_mediator_invitation(`ptr`: Long,`mediatorPubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_mimir_fn_method_mimirapp_delete_contact_request(`ptr`: Long,`requestId`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_mimir_fn_method_mimirapp_delete_draft(`ptr`: Long,`chatType`: Int,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1367,6 +1401,8 @@ internal object UniffiLib {
     external fun uniffi_mimir_fn_method_mimirapp_delete_group_message_by_guid(`ptr`: Long,`chatId`: Long,`guid`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_mimir_fn_method_mimirapp_delete_invite(`ptr`: Long,`inviteId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_delete_mediator(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_mimir_fn_method_mimirapp_delete_member(`ptr`: Long,`chatId`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -1408,6 +1444,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_mimir_fn_method_mimirapp_get_contacts_with_unsent(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_default_mediator(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_mimir_fn_method_mimirapp_get_draft(`ptr`: Long,`chatType`: Int,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_mimir_fn_method_mimirapp_get_first_unread_group_message_id(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1442,6 +1480,10 @@ internal object UniffiLib {
     ): Long
     external fun uniffi_mimir_fn_method_mimirapp_get_max_server_msg_id(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
+    external fun uniffi_mimir_fn_method_mimirapp_get_mediator_invitations(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mimir_fn_method_mimirapp_get_mediators(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_mimir_fn_method_mimirapp_get_member_count(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Int
     external fun uniffi_mimir_fn_method_mimirapp_get_member_info(`ptr`: Long,`chatId`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1459,6 +1501,8 @@ internal object UniffiLib {
     external fun uniffi_mimir_fn_method_mimirapp_get_messages(`ptr`: Long,`contactId`: Long,`beforeId`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_mimir_fn_method_mimirapp_get_online_member_count(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
+    external fun uniffi_mimir_fn_method_mimirapp_get_outgoing_request_status(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Int
     external fun uniffi_mimir_fn_method_mimirapp_get_peer_addresses(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1522,6 +1566,8 @@ internal object UniffiLib {
     ): Int
     external fun uniffi_mimir_fn_method_mimirapp_rename_contact(`ptr`: Long,`id`: Long,`name`: RustBuffer.ByValue,`isLocalRename`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_rename_mediator(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_mimir_fn_method_mimirapp_request_file(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`guid`: Long,`name`: RustBuffer.ByValue,`hash`: RustBuffer.ByValue,`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_mimir_fn_method_mimirapp_reset_group_unread(`ptr`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1552,11 +1598,13 @@ internal object UniffiLib {
     ): Long
     external fun uniffi_mimir_fn_method_mimirapp_send_message(`ptr`: Long,`pubkey`: RustBuffer.ByValue,`guid`: Long,`replyTo`: Long,`sendTime`: Long,`msgType`: Int,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_mimir_fn_method_mimirapp_set_accept_only_from_contacts(`ptr`: Long,`onlyContacts`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
     external fun uniffi_mimir_fn_method_mimirapp_set_auto_download(`ptr`: Long,`contacts`: Long,`others`: Long,`groups`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_set_block_stranger_contact_requests(`ptr`: Long,`block`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_mimir_fn_method_mimirapp_set_contact_muted(`ptr`: Long,`id`: Long,`muted`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_mimir_fn_method_mimirapp_set_default_mediator(`ptr`: Long,`pubkey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_mimir_fn_method_mimirapp_set_group_chat_muted(`ptr`: Long,`chatId`: Long,`muted`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -1804,6 +1852,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_mimir_checksum_method_mimirapp_accept_group_invite() != 40475) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_mimir_checksum_method_mimirapp_accept_mediator_invitation() != 50338) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_mimir_checksum_method_mimirapp_add_contact() != 7858) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1814,6 +1865,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_mimir_checksum_method_mimirapp_add_local_message() != 20312) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_mimir_checksum_method_mimirapp_add_mediator() != 33371) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_mimir_checksum_method_mimirapp_add_message() != 45448) {
@@ -1861,10 +1915,13 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_mimir_checksum_method_mimirapp_connect_to_contact() != 54860) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_create_group() != 54180) {
+    if (lib.uniffi_mimir_checksum_method_mimirapp_create_group() != 47912) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_mimir_checksum_method_mimirapp_create_group_call() != 64860) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_mimir_checksum_method_mimirapp_decline_mediator_invitation() != 50915) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_mimir_checksum_method_mimirapp_delete_contact_request() != 14572) {
@@ -1886,6 +1943,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_mimir_checksum_method_mimirapp_delete_invite() != 29526) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_mimir_checksum_method_mimirapp_delete_mediator() != 21026) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_mimir_checksum_method_mimirapp_delete_member() != 4696) {
@@ -1948,6 +2008,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_mimir_checksum_method_mimirapp_get_contacts_with_unsent() != 12721) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_default_mediator() != 6477) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_mimir_checksum_method_mimirapp_get_draft() != 46986) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1999,6 +2062,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_mimir_checksum_method_mimirapp_get_max_server_msg_id() != 20464) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_mediator_invitations() != 27490) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_mediators() != 31533) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_mimir_checksum_method_mimirapp_get_member_count() != 23039) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2024,6 +2093,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_mimir_checksum_method_mimirapp_get_online_member_count() != 15175) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_mimir_checksum_method_mimirapp_get_outgoing_request_status() != 11847) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_mimir_checksum_method_mimirapp_get_peer_addresses() != 17628) {
@@ -2119,6 +2191,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_mimir_checksum_method_mimirapp_rename_contact() != 48581) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_mimir_checksum_method_mimirapp_rename_mediator() != 45232) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_mimir_checksum_method_mimirapp_request_file() != 46798) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2164,13 +2239,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_mimir_checksum_method_mimirapp_send_message() != 30698) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_mimir_checksum_method_mimirapp_set_accept_only_from_contacts() != 10405) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
     if (lib.uniffi_mimir_checksum_method_mimirapp_set_auto_download() != 11290) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_mimir_checksum_method_mimirapp_set_block_stranger_contact_requests() != 63430) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_mimir_checksum_method_mimirapp_set_contact_muted() != 21448) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_mimir_checksum_method_mimirapp_set_default_mediator() != 10434) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_mimir_checksum_method_mimirapp_set_group_chat_muted() != 11385) {
@@ -2309,6 +2387,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_invite_received() != 17080) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_mimir_checksum_method_appeventlistener_on_mediator_invitation() != 18336) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_mimir_checksum_method_appeventlistener_on_group_members_changed() != 14528) {
@@ -2914,6 +2995,8 @@ public interface MimirAppInterface {
     
     fun `acceptGroupInvite`(`inviteId`: kotlin.Long)
     
+    fun `acceptMediatorInvitation`(`mediatorPubkey`: kotlin.ByteArray)
+    
     fun `addContact`(`pubkey`: kotlin.ByteArray, `name`: kotlin.String): kotlin.Long
     
     fun `addContactRequest`(`pubkey`: kotlin.ByteArray, `message`: kotlin.String, `nickname`: kotlin.String, `info`: kotlin.String, `avatarBytes`: kotlin.ByteArray?): kotlin.Long
@@ -2926,6 +3009,8 @@ public interface MimirAppInterface {
      * for the author.
      */
     fun `addLocalMessage`(`contactId`: kotlin.Long, `guid`: kotlin.Long, `replyTo`: kotlin.Long, `incoming`: kotlin.Boolean, `delivered`: kotlin.Boolean, `sendTime`: kotlin.Long, `editTime`: kotlin.Long, `msgType`: kotlin.Int, `data`: kotlin.ByteArray): kotlin.Long
+    
+    fun `addMediator`(`pubkey`: kotlin.ByteArray, `name`: kotlin.String)
     
     fun `addMessage`(`contactPubkey`: kotlin.ByteArray, `guid`: kotlin.Long, `replyTo`: kotlin.Long, `incoming`: kotlin.Boolean, `delivered`: kotlin.Boolean, `sendTime`: kotlin.Long, `editTime`: kotlin.Long, `msgType`: kotlin.Int, `data`: kotlin.ByteArray): kotlin.Long
     
@@ -2957,9 +3042,11 @@ public interface MimirAppInterface {
     
     fun `connectToContact`(`pubkey`: kotlin.ByteArray)
     
-    fun `createGroup`(`name`: kotlin.String, `description`: kotlin.String, `avatar`: kotlin.ByteArray?): kotlin.Long
+    fun `createGroup`(`mediatorPubkey`: kotlin.ByteArray, `name`: kotlin.String, `description`: kotlin.String, `avatar`: kotlin.ByteArray?): kotlin.Long
     
     fun `createGroupCall`(`callMediatorPubkey`: kotlin.ByteArray, `mode`: kotlin.UByte, `displayName`: kotlin.String, `audioConfig`: kotlin.ByteArray): GroupCallSession
+    
+    fun `declineMediatorInvitation`(`mediatorPubkey`: kotlin.ByteArray)
     
     fun `deleteContactRequest`(`requestId`: kotlin.Long)
     
@@ -2974,6 +3061,8 @@ public interface MimirAppInterface {
     fun `deleteGroupMessageByGuid`(`chatId`: kotlin.Long, `guid`: kotlin.Long): kotlin.String?
     
     fun `deleteInvite`(`inviteId`: kotlin.Long)
+    
+    fun `deleteMediator`(`pubkey`: kotlin.ByteArray)
     
     fun `deleteMember`(`chatId`: kotlin.Long, `pubkey`: kotlin.ByteArray)
     
@@ -3021,6 +3110,8 @@ public interface MimirAppInterface {
     
     fun `getContactsWithUnsent`(): List<kotlin.ByteArray>
     
+    fun `getDefaultMediator`(): kotlin.ByteArray?
+    
     fun `getDraft`(`chatType`: kotlin.Int, `chatId`: kotlin.Long): StoredDraft?
     
     fun `getFirstUnreadGroupMessageId`(`chatId`: kotlin.Long): kotlin.Long?
@@ -3055,6 +3146,10 @@ public interface MimirAppInterface {
     
     fun `getMaxServerMsgId`(`chatId`: kotlin.Long): kotlin.Long
     
+    fun `getMediatorInvitations`(): List<StoredMediatorInvitation>
+    
+    fun `getMediators`(): List<StoredMediator>
+    
     fun `getMemberCount`(`chatId`: kotlin.Long): kotlin.Int
     
     fun `getMemberInfo`(`chatId`: kotlin.Long, `pubkey`: kotlin.ByteArray): StoredMember?
@@ -3072,6 +3167,8 @@ public interface MimirAppInterface {
     fun `getMessages`(`contactId`: kotlin.Long, `beforeId`: kotlin.Long, `limit`: kotlin.Int): List<StoredMessage>
     
     fun `getOnlineMemberCount`(`chatId`: kotlin.Long): kotlin.Int
+    
+    fun `getOutgoingRequestStatus`(`pubkey`: kotlin.ByteArray): kotlin.Int
     
     fun `getPeerAddresses`(`pubkey`: kotlin.ByteArray): List<PeerAddress>
     
@@ -3140,6 +3237,8 @@ public interface MimirAppInterface {
     
     fun `renameContact`(`id`: kotlin.Long, `name`: kotlin.String, `isLocalRename`: kotlin.Boolean)
     
+    fun `renameMediator`(`pubkey`: kotlin.ByteArray, `name`: kotlin.String)
+    
     fun `requestFile`(`pubkey`: kotlin.ByteArray, `guid`: kotlin.Long, `name`: kotlin.String, `hash`: kotlin.String, `size`: kotlin.Long)
     
     fun `resetGroupUnread`(`chatId`: kotlin.Long)
@@ -3171,12 +3270,6 @@ public interface MimirAppInterface {
     fun `sendMessage`(`pubkey`: kotlin.ByteArray, `guid`: kotlin.Long, `replyTo`: kotlin.Long, `sendTime`: kotlin.Long, `msgType`: kotlin.Int, `data`: kotlin.ByteArray)
     
     /**
-     * Set "accept messages from contacts only" policy. When true,
-     * strangers are treated as blocked at the gate. Default false.
-     */
-    fun `setAcceptOnlyFromContacts`(`onlyContacts`: kotlin.Boolean)
-    
-    /**
      * Max attachment size (bytes) to fetch without asking the user, per
      * source. 0 = never, -1 = always, positive = up to that many bytes.
      * Applies to images, files, voice and video messages alike, and takes
@@ -3185,7 +3278,15 @@ public interface MimirAppInterface {
      */
     fun `setAutoDownload`(`contacts`: kotlin.Long, `others`: kotlin.Long, `groups`: kotlin.Long)
     
+    /**
+     * Set "accept messages from contacts only" policy. When true,
+     * strangers are treated as blocked at the gate. Default false.
+     */
+    fun `setBlockStrangerContactRequests`(`block`: kotlin.Boolean)
+    
     fun `setContactMuted`(`id`: kotlin.Long, `muted`: kotlin.Boolean)
+    
+    fun `setDefaultMediator`(`pubkey`: kotlin.ByteArray)
     
     fun `setGroupChatMuted`(`chatId`: kotlin.Long, `muted`: kotlin.Boolean)
     
@@ -3401,6 +3502,20 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     
 
     
+    @Throws(MimirException::class)override fun `acceptMediatorInvitation`(`mediatorPubkey`: kotlin.ByteArray)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(MimirException) { _status ->
+    UniffiLib.uniffi_mimir_fn_method_mimirapp_accept_mediator_invitation(
+        it,
+        
+        FfiConverterByteArray.lower(`mediatorPubkey`),_status)
+}
+    }
+    
+    
+
+    
     @Throws(MimirException::class)override fun `addContact`(`pubkey`: kotlin.ByteArray, `name`: kotlin.String): kotlin.Long {
             return FfiConverterLong.lift(
     callWithHandle {
@@ -3485,6 +3600,21 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     }
     )
     }
+    
+
+    
+    @Throws(MimirException::class)override fun `addMediator`(`pubkey`: kotlin.ByteArray, `name`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(MimirException) { _status ->
+    UniffiLib.uniffi_mimir_fn_method_mimirapp_add_mediator(
+        it,
+        
+        FfiConverterByteArray.lower(`pubkey`),
+        FfiConverterString.lower(`name`),_status)
+}
+    }
+    
     
 
     
@@ -3709,13 +3839,14 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     
 
     
-    @Throws(MimirException::class)override fun `createGroup`(`name`: kotlin.String, `description`: kotlin.String, `avatar`: kotlin.ByteArray?): kotlin.Long {
+    @Throws(MimirException::class)override fun `createGroup`(`mediatorPubkey`: kotlin.ByteArray, `name`: kotlin.String, `description`: kotlin.String, `avatar`: kotlin.ByteArray?): kotlin.Long {
             return FfiConverterLong.lift(
     callWithHandle {
     uniffiRustCallWithError(MimirException) { _status ->
     UniffiLib.uniffi_mimir_fn_method_mimirapp_create_group(
         it,
         
+        FfiConverterByteArray.lower(`mediatorPubkey`),
         FfiConverterString.lower(`name`),
         FfiConverterString.lower(`description`),
         FfiConverterOptionalByteArray.lower(`avatar`),_status)
@@ -3741,6 +3872,20 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     }
     )
     }
+    
+
+    
+    @Throws(MimirException::class)override fun `declineMediatorInvitation`(`mediatorPubkey`: kotlin.ByteArray)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(MimirException) { _status ->
+    UniffiLib.uniffi_mimir_fn_method_mimirapp_decline_mediator_invitation(
+        it,
+        
+        FfiConverterByteArray.lower(`mediatorPubkey`),_status)
+}
+    }
+    
     
 
     
@@ -3839,6 +3984,20 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
         it,
         
         FfiConverterLong.lower(`inviteId`),_status)
+}
+    }
+    
+    
+
+    
+    @Throws(MimirException::class)override fun `deleteMediator`(`pubkey`: kotlin.ByteArray)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(MimirException) { _status ->
+    UniffiLib.uniffi_mimir_fn_method_mimirapp_delete_mediator(
+        it,
+        
+        FfiConverterByteArray.lower(`pubkey`),_status)
 }
     }
     
@@ -4127,6 +4286,19 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     }
     
 
+    override fun `getDefaultMediator`(): kotlin.ByteArray? {
+            return FfiConverterOptionalByteArray.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mimir_fn_method_mimirapp_get_default_mediator(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
     override fun `getDraft`(`chatType`: kotlin.Int, `chatId`: kotlin.Long): StoredDraft? {
             return FfiConverterOptionalTypeStoredDraft.lift(
     callWithHandle {
@@ -4368,6 +4540,32 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     }
     
 
+    override fun `getMediatorInvitations`(): List<StoredMediatorInvitation> {
+            return FfiConverterSequenceTypeStoredMediatorInvitation.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mimir_fn_method_mimirapp_get_mediator_invitations(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    override fun `getMediators`(): List<StoredMediator> {
+            return FfiConverterSequenceTypeStoredMediator.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mimir_fn_method_mimirapp_get_mediators(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
     override fun `getMemberCount`(`chatId`: kotlin.Long): kotlin.Int {
             return FfiConverterInt.lift(
     callWithHandle {
@@ -4493,6 +4691,20 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
         it,
         
         FfiConverterLong.lower(`chatId`),_status)
+}
+    }
+    )
+    }
+    
+
+    override fun `getOutgoingRequestStatus`(`pubkey`: kotlin.ByteArray): kotlin.Int {
+            return FfiConverterInt.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mimir_fn_method_mimirapp_get_outgoing_request_status(
+        it,
+        
+        FfiConverterByteArray.lower(`pubkey`),_status)
 }
     }
     )
@@ -4949,6 +5161,21 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     
 
     
+    @Throws(MimirException::class)override fun `renameMediator`(`pubkey`: kotlin.ByteArray, `name`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(MimirException) { _status ->
+    UniffiLib.uniffi_mimir_fn_method_mimirapp_rename_mediator(
+        it,
+        
+        FfiConverterByteArray.lower(`pubkey`),
+        FfiConverterString.lower(`name`),_status)
+}
+    }
+    
+    
+
+    
     @Throws(MimirException::class)override fun `requestFile`(`pubkey`: kotlin.ByteArray, `guid`: kotlin.Long, `name`: kotlin.String, `hash`: kotlin.String, `size`: kotlin.Long)
         = 
     callWithHandle {
@@ -5209,23 +5436,6 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
 
     
     /**
-     * Set "accept messages from contacts only" policy. When true,
-     * strangers are treated as blocked at the gate. Default false.
-     */override fun `setAcceptOnlyFromContacts`(`onlyContacts`: kotlin.Boolean)
-        = 
-    callWithHandle {
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_mimir_fn_method_mimirapp_set_accept_only_from_contacts(
-        it,
-        
-        FfiConverterBoolean.lower(`onlyContacts`),_status)
-}
-    }
-    
-    
-
-    
-    /**
      * Max attachment size (bytes) to fetch without asking the user, per
      * source. 0 = never, -1 = always, positive = up to that many bytes.
      * Applies to images, files, voice and video messages alike, and takes
@@ -5247,6 +5457,23 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
     
 
     
+    /**
+     * Set "accept messages from contacts only" policy. When true,
+     * strangers are treated as blocked at the gate. Default false.
+     */override fun `setBlockStrangerContactRequests`(`block`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mimir_fn_method_mimirapp_set_block_stranger_contact_requests(
+        it,
+        
+        FfiConverterBoolean.lower(`block`),_status)
+}
+    }
+    
+    
+
+    
     @Throws(MimirException::class)override fun `setContactMuted`(`id`: kotlin.Long, `muted`: kotlin.Boolean)
         = 
     callWithHandle {
@@ -5256,6 +5483,20 @@ open class MimirApp: Disposable, AutoCloseable, MimirAppInterface
         
         FfiConverterLong.lower(`id`),
         FfiConverterBoolean.lower(`muted`),_status)
+}
+    }
+    
+    
+
+    
+    @Throws(MimirException::class)override fun `setDefaultMediator`(`pubkey`: kotlin.ByteArray)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(MimirException) { _status ->
+    UniffiLib.uniffi_mimir_fn_method_mimirapp_set_default_mediator(
+        it,
+        
+        FfiConverterByteArray.lower(`pubkey`),_status)
 }
     }
     
@@ -7213,6 +7454,110 @@ public object FfiConverterTypeStoredInvite: FfiConverterRustBuffer<StoredInvite>
 
 
 
+/**
+ * A mediator the user has registered. `name` is a local label only — the
+ * mediator protocol carries no server name. `chat_count` is how many group
+ * chats live on it; deleting a mediator with chats is refused.
+ */
+data class StoredMediator (
+    var `pubkey`: kotlin.ByteArray
+    , 
+    var `name`: kotlin.String
+    , 
+    var `addedAt`: kotlin.Long
+    , 
+    var `isDefault`: kotlin.Boolean
+    , 
+    var `chatCount`: kotlin.Int
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStoredMediator: FfiConverterRustBuffer<StoredMediator> {
+    override fun read(buf: ByteBuffer): StoredMediator {
+        return StoredMediator(
+            FfiConverterByteArray.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: StoredMediator) = (
+            FfiConverterByteArray.allocationSize(value.`pubkey`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterLong.allocationSize(value.`addedAt`) +
+            FfiConverterBoolean.allocationSize(value.`isDefault`) +
+            FfiConverterInt.allocationSize(value.`chatCount`)
+    )
+
+    override fun write(value: StoredMediator, buf: ByteBuffer) {
+            FfiConverterByteArray.write(value.`pubkey`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterLong.write(value.`addedAt`, buf)
+            FfiConverterBoolean.write(value.`isDefault`, buf)
+            FfiConverterInt.write(value.`chatCount`, buf)
+    }
+}
+
+
+
+/**
+ * A pending "there is a group invite for you on this mediator" notice.
+ */
+data class StoredMediatorInvitation (
+    var `mediatorPubkey`: kotlin.ByteArray
+    , 
+    var `fromPubkey`: kotlin.ByteArray
+    , 
+    var `time`: kotlin.Long
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStoredMediatorInvitation: FfiConverterRustBuffer<StoredMediatorInvitation> {
+    override fun read(buf: ByteBuffer): StoredMediatorInvitation {
+        return StoredMediatorInvitation(
+            FfiConverterByteArray.read(buf),
+            FfiConverterByteArray.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: StoredMediatorInvitation) = (
+            FfiConverterByteArray.allocationSize(value.`mediatorPubkey`) +
+            FfiConverterByteArray.allocationSize(value.`fromPubkey`) +
+            FfiConverterLong.allocationSize(value.`time`)
+    )
+
+    override fun write(value: StoredMediatorInvitation, buf: ByteBuffer) {
+            FfiConverterByteArray.write(value.`mediatorPubkey`, buf)
+            FfiConverterByteArray.write(value.`fromPubkey`, buf)
+            FfiConverterLong.write(value.`time`, buf)
+    }
+}
+
+
+
 data class StoredMember (
     var `id`: kotlin.Long
     , 
@@ -7856,6 +8201,14 @@ public interface AppEventListener {
     
     fun `onGroupInviteReceived`(`inviteId`: kotlin.Long, `chatId`: kotlin.Long, `fromPubkey`: kotlin.ByteArray)
     
+    /**
+     * A contact says a group invite is waiting for us on a mediator we do not
+     * use yet. Connecting to an unknown server exposes our pubkey and address
+     * to its operator, so ask the user: accept_mediator_invitation to connect,
+     * decline_mediator_invitation to dismiss.
+     */
+    fun `onMediatorInvitation`(`fromPubkey`: kotlin.ByteArray, `mediatorPubkey`: kotlin.ByteArray)
+    
     fun `onGroupMembersChanged`(`chatId`: kotlin.Long)
     
     fun `onGroupMemberOnline`(`chatId`: kotlin.Long, `pubkey`: kotlin.ByteArray, `online`: kotlin.Boolean)
@@ -8101,7 +8454,20 @@ internal object uniffiCallbackInterfaceAppEventListener {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `onGroupMembersChanged`: UniffiCallbackInterfaceAppEventListenerMethod13 {
+    internal object `onMediatorInvitation`: UniffiCallbackInterfaceAppEventListenerMethod13 {
+        override fun callback(`uniffiHandle`: Long,`fromPubkey`: RustBuffer.ByValue,`mediatorPubkey`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeAppEventListener.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`onMediatorInvitation`(
+                    FfiConverterByteArray.lift(`fromPubkey`),
+                    FfiConverterByteArray.lift(`mediatorPubkey`),
+                )
+            }
+            val writeReturn = { _: Unit -> Unit }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+    internal object `onGroupMembersChanged`: UniffiCallbackInterfaceAppEventListenerMethod14 {
         override fun callback(`uniffiHandle`: Long,`chatId`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeAppEventListener.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -8113,7 +8479,7 @@ internal object uniffiCallbackInterfaceAppEventListener {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `onGroupMemberOnline`: UniffiCallbackInterfaceAppEventListenerMethod14 {
+    internal object `onGroupMemberOnline`: UniffiCallbackInterfaceAppEventListenerMethod15 {
         override fun callback(`uniffiHandle`: Long,`chatId`: Long,`pubkey`: RustBuffer.ByValue,`online`: Byte,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeAppEventListener.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -8127,7 +8493,7 @@ internal object uniffiCallbackInterfaceAppEventListener {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `onMediatorAuthenticated`: UniffiCallbackInterfaceAppEventListenerMethod15 {
+    internal object `onMediatorAuthenticated`: UniffiCallbackInterfaceAppEventListenerMethod16 {
         override fun callback(`uniffiHandle`: Long,`mediatorPubkey`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeAppEventListener.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -8139,7 +8505,7 @@ internal object uniffiCallbackInterfaceAppEventListener {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `onMediatorDisconnected`: UniffiCallbackInterfaceAppEventListenerMethod16 {
+    internal object `onMediatorDisconnected`: UniffiCallbackInterfaceAppEventListenerMethod17 {
         override fun callback(`uniffiHandle`: Long,`mediatorPubkey`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeAppEventListener.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -8151,7 +8517,7 @@ internal object uniffiCallbackInterfaceAppEventListener {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `onIncomingCall`: UniffiCallbackInterfaceAppEventListenerMethod17 {
+    internal object `onIncomingCall`: UniffiCallbackInterfaceAppEventListenerMethod18 {
         override fun callback(`uniffiHandle`: Long,`pubkey`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeAppEventListener.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -8163,7 +8529,7 @@ internal object uniffiCallbackInterfaceAppEventListener {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `onCallStatusChanged`: UniffiCallbackInterfaceAppEventListenerMethod18 {
+    internal object `onCallStatusChanged`: UniffiCallbackInterfaceAppEventListenerMethod19 {
         override fun callback(`uniffiHandle`: Long,`status`: RustBuffer.ByValue,`pubkey`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeAppEventListener.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -8176,7 +8542,7 @@ internal object uniffiCallbackInterfaceAppEventListener {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `onCallPacket`: UniffiCallbackInterfaceAppEventListenerMethod19 {
+    internal object `onCallPacket`: UniffiCallbackInterfaceAppEventListenerMethod20 {
         override fun callback(`uniffiHandle`: Long,`pubkey`: RustBuffer.ByValue,`data`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeAppEventListener.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -8189,7 +8555,7 @@ internal object uniffiCallbackInterfaceAppEventListener {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `onGroupCallJoined`: UniffiCallbackInterfaceAppEventListenerMethod20 {
+    internal object `onGroupCallJoined`: UniffiCallbackInterfaceAppEventListenerMethod21 {
         override fun callback(`uniffiHandle`: Long,`sessionId`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeAppEventListener.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -8201,7 +8567,7 @@ internal object uniffiCallbackInterfaceAppEventListener {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `onGroupCallParticipants`: UniffiCallbackInterfaceAppEventListenerMethod21 {
+    internal object `onGroupCallParticipants`: UniffiCallbackInterfaceAppEventListenerMethod22 {
         override fun callback(`uniffiHandle`: Long,`sessionId`: RustBuffer.ByValue,`participants`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeAppEventListener.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -8214,7 +8580,7 @@ internal object uniffiCallbackInterfaceAppEventListener {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `onGroupCallParticipantEvent`: UniffiCallbackInterfaceAppEventListenerMethod22 {
+    internal object `onGroupCallParticipantEvent`: UniffiCallbackInterfaceAppEventListenerMethod23 {
         override fun callback(`uniffiHandle`: Long,`sessionId`: RustBuffer.ByValue,`event`: Byte,`pubkey`: RustBuffer.ByValue,`displayName`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeAppEventListener.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -8229,7 +8595,7 @@ internal object uniffiCallbackInterfaceAppEventListener {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `onGroupCallAudio`: UniffiCallbackInterfaceAppEventListenerMethod23 {
+    internal object `onGroupCallAudio`: UniffiCallbackInterfaceAppEventListenerMethod24 {
         override fun callback(`uniffiHandle`: Long,`sessionId`: RustBuffer.ByValue,`fromPubkey`: RustBuffer.ByValue,`seq`: Int,`aacFrame`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeAppEventListener.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -8244,7 +8610,7 @@ internal object uniffiCallbackInterfaceAppEventListener {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `onGroupCallError`: UniffiCallbackInterfaceAppEventListenerMethod24 {
+    internal object `onGroupCallError`: UniffiCallbackInterfaceAppEventListenerMethod25 {
         override fun callback(`uniffiHandle`: Long,`code`: Byte,`message`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeAppEventListener.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -8257,7 +8623,7 @@ internal object uniffiCallbackInterfaceAppEventListener {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `onGroupCallDisconnected`: UniffiCallbackInterfaceAppEventListenerMethod25 {
+    internal object `onGroupCallDisconnected`: UniffiCallbackInterfaceAppEventListenerMethod26 {
         override fun callback(`uniffiHandle`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeAppEventListener.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -8268,7 +8634,7 @@ internal object uniffiCallbackInterfaceAppEventListener {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `onFileProgress`: UniffiCallbackInterfaceAppEventListenerMethod26 {
+    internal object `onFileProgress`: UniffiCallbackInterfaceAppEventListenerMethod27 {
         override fun callback(`uniffiHandle`: Long,`guid`: Long,`bytesDone`: Long,`totalBytes`: Long,`isUpload`: Byte,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeAppEventListener.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -8283,7 +8649,7 @@ internal object uniffiCallbackInterfaceAppEventListener {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `onFileReceived`: UniffiCallbackInterfaceAppEventListenerMethod27 {
+    internal object `onFileReceived`: UniffiCallbackInterfaceAppEventListenerMethod28 {
         override fun callback(`uniffiHandle`: Long,`pubkey`: RustBuffer.ByValue,`guid`: Long,`metaJson`: RustBuffer.ByValue,`filePath`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeAppEventListener.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -8298,7 +8664,7 @@ internal object uniffiCallbackInterfaceAppEventListener {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `onFileDownloaded`: UniffiCallbackInterfaceAppEventListenerMethod28 {
+    internal object `onFileDownloaded`: UniffiCallbackInterfaceAppEventListenerMethod29 {
         override fun callback(`uniffiHandle`: Long,`chatId`: Long,`guid`: Long,`filePath`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeAppEventListener.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -8312,7 +8678,7 @@ internal object uniffiCallbackInterfaceAppEventListener {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `onContactRequestReceived`: UniffiCallbackInterfaceAppEventListenerMethod29 {
+    internal object `onContactRequestReceived`: UniffiCallbackInterfaceAppEventListenerMethod30 {
         override fun callback(`uniffiHandle`: Long,`requestId`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeAppEventListener.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -8324,7 +8690,7 @@ internal object uniffiCallbackInterfaceAppEventListener {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `onContactResponse`: UniffiCallbackInterfaceAppEventListenerMethod30 {
+    internal object `onContactResponse`: UniffiCallbackInterfaceAppEventListenerMethod31 {
         override fun callback(`uniffiHandle`: Long,`pubkey`: RustBuffer.ByValue,`accepted`: Byte,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeAppEventListener.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -8337,7 +8703,7 @@ internal object uniffiCallbackInterfaceAppEventListener {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `onTrackerAnnounce`: UniffiCallbackInterfaceAppEventListenerMethod31 {
+    internal object `onTrackerAnnounce`: UniffiCallbackInterfaceAppEventListenerMethod32 {
         override fun callback(`uniffiHandle`: Long,`ok`: Byte,`ttl`: Int,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeAppEventListener.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -8379,6 +8745,7 @@ internal object uniffiCallbackInterfaceAppEventListener {
         `onDraftSynced`,
         `onGroupChatStatus`,
         `onGroupInviteReceived`,
+        `onMediatorInvitation`,
         `onGroupMembersChanged`,
         `onGroupMemberOnline`,
         `onMediatorAuthenticated`,
@@ -9154,6 +9521,62 @@ public object FfiConverterSequenceTypeStoredInvite: FfiConverterRustBuffer<List<
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeStoredInvite.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeStoredMediator: FfiConverterRustBuffer<List<StoredMediator>> {
+    override fun read(buf: ByteBuffer): List<StoredMediator> {
+        val len = buf.getInt()
+        return List<StoredMediator>(len) {
+            FfiConverterTypeStoredMediator.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<StoredMediator>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeStoredMediator.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<StoredMediator>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeStoredMediator.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeStoredMediatorInvitation: FfiConverterRustBuffer<List<StoredMediatorInvitation>> {
+    override fun read(buf: ByteBuffer): List<StoredMediatorInvitation> {
+        val len = buf.getInt()
+        return List<StoredMediatorInvitation>(len) {
+            FfiConverterTypeStoredMediatorInvitation.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<StoredMediatorInvitation>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeStoredMediatorInvitation.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<StoredMediatorInvitation>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeStoredMediatorInvitation.write(it, buf)
         }
     }
 }

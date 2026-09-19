@@ -18,6 +18,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.AppCompatEditText
 import androidx.appcompat.widget.AppCompatImageView
+import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.content.ContextCompat
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.recyclerview.widget.RecyclerView
@@ -63,6 +64,16 @@ class ChatActivity : BaseChatActivity() {
                         adapter.resetActiveDownloads()
                     }
                 }
+            }
+        }
+    }
+
+    /** The peer answered our contact request — refresh the banner. */
+    private val contactResponseReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent) {
+            val from = intent.getByteArrayExtra("pubkey") ?: return
+            if (contact.pubkey.contentEquals(from)) {
+                updateRequestBanner()
             }
         }
     }
@@ -169,6 +180,7 @@ class ChatActivity : BaseChatActivity() {
 
         // Setup broadcast receivers
         setupBroadcastReceivers()
+        updateRequestBanner()
 
         // Skip connection for saved messages
         if (!isSavedMessages) {
@@ -399,6 +411,30 @@ class ChatActivity : BaseChatActivity() {
             addAction("ACTION_MESSAGES_SYNCED")
         }
         LocalBroadcastManager.getInstance(this).registerReceiver(messageReceiver, msgFilter)
+        LocalBroadcastManager.getInstance(this).registerReceiver(
+            contactResponseReceiver,
+            IntentFilter("ACTION_CONTACT_RESPONSE")
+        )
+    }
+
+    /**
+     * Shows a banner while a contact request we sent is unanswered or was
+     * declined. Until the peer accepts, they drop everything we send, so the
+     * chat looking completely normal would be misleading.
+     */
+    private fun updateRequestBanner() {
+        val banner = findViewById<AppCompatTextView>(R.id.request_banner) ?: return
+        when (getMimir().getOutgoingRequestStatus(contact.pubkey)) {
+            ChatListItem.REQUEST_PENDING -> {
+                banner.setText(R.string.contact_request_pending_banner)
+                banner.visibility = View.VISIBLE
+            }
+            ChatListItem.REQUEST_DECLINED -> {
+                banner.setText(R.string.contact_request_declined_banner)
+                banner.visibility = View.VISIBLE
+            }
+            else -> banner.visibility = View.GONE
+        }
     }
 
     override fun onToolbarClick() {
@@ -815,6 +851,7 @@ class ChatActivity : BaseChatActivity() {
         LocalBroadcastManager.getInstance(this).unregisterReceiver(audioPlaybackReceiver)
         LocalBroadcastManager.getInstance(this).unregisterReceiver(fileDownloadReceiver)
         LocalBroadcastManager.getInstance(this).unregisterReceiver(messageReceiver)
+        LocalBroadcastManager.getInstance(this).unregisterReceiver(contactResponseReceiver)
         super.onDestroy()
     }
 }

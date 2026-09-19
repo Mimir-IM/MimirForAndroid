@@ -21,6 +21,11 @@ sealed class ChatListItem {
         /** Draft / chat-type discriminator used by MimirApp.getDraft/saveDraft. */
         const val CHAT_TYPE_CONTACT = 0
         const val CHAT_TYPE_GROUP = 1
+
+        /** Values of MimirApp.getOutgoingRequestStatus. */
+        const val REQUEST_NONE = 0
+        const val REQUEST_PENDING = 1
+        const val REQUEST_DECLINED = 2
     }
 
     /**
@@ -35,7 +40,9 @@ sealed class ChatListItem {
         override val unreadCount: Int,
         override val avatar: Drawable?,
         override val unseenReactions: Int = 0,
-        override val draft: StoredDraft? = null
+        override val draft: StoredDraft? = null,
+        /** Outgoing contact request state: see REQUEST_* above. */
+        val requestStatus: Int = REQUEST_NONE
     ) : ChatListItem()
 
     /**

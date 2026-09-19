@@ -136,6 +136,31 @@
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
+            <!-- Mediator picker. Create mode only, and only when there is a
+                 real choice to make — hidden entirely for a single mediator. -->
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/mediator_picker"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginBottom="16dp"
+                android:visibility="gone">
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/create_chat_on_mediator"
+                    android:textSize="14sp"
+                    android:alpha="0.7"
+                    android:layout_marginBottom="4dp" />
+
+                <Spinner
+                    android:id="@+id/mediator_spinner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
             <!-- Info Text -->
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/info_text"

@@ -47,6 +47,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/accept"
+        android:textColor="?attr/colorSecondary"
+        app:rippleColor="?attr/colorSecondary"
         android:layout_marginTop="8dp"
         app:layout_constraintTop_toBottomOf="@id/message"
         app:layout_constraintEnd_toStartOf="@id/btn_decline" />
@@ -57,6 +59,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/decline"
+        android:textColor="@color/secondary_button_fg"
+        app:rippleColor="@color/secondary_button_fg"
         android:layout_marginTop="8dp"
         app:layout_constraintTop_toBottomOf="@id/message"
         app:layout_constraintEnd_toEndOf="parent" />

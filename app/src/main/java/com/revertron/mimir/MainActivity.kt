@@ -92,6 +92,7 @@ class MainActivity : BaseActivity(), View.OnClickListener, View.OnLongClickListe
                 "ACTION_GROUP_MESSAGE_DELIVERED",
                 "ACTION_GROUP_MESSAGE_DELETED",
                 "ACTION_CONTACT_REQUEST_RECEIVED",
+                "ACTION_CONTACT_RESPONSE",
                 "ACTION_MEMBERS_SYNCED",
                 "ACTION_MEDIATOR_CONNECTED",
                 "ACTION_MEDIATOR_DISCONNECTED" -> refreshContacts()
@@ -158,6 +159,7 @@ class MainActivity : BaseActivity(), View.OnClickListener, View.OnLongClickListe
                 addAction("ACTION_GROUP_MESSAGE_DELIVERED")
                 addAction("ACTION_GROUP_MESSAGE_DELETED")
                 addAction("ACTION_CONTACT_REQUEST_RECEIVED")
+                addAction("ACTION_CONTACT_RESPONSE")
                 addAction("ACTION_MEMBERS_SYNCED")
                 addAction("ACTION_MEDIATOR_CONNECTED")
                 addAction("ACTION_MEDIATOR_DISCONNECTED")
@@ -669,7 +671,8 @@ class MainActivity : BaseActivity(), View.OnClickListener, View.OnLongClickListe
                 unreadCount = storage.getUnreadCount(contact.id),
                 avatar = avatarDrawable,
                 unseenReactions = storage.getUnseenReactionsCount(contact.id).toInt(),
-                draft = draft
+                draft = draft,
+                requestStatus = storage.getOutgoingRequestStatus(contact.pubkey)
             )
         })
 
@@ -736,6 +739,9 @@ class MainActivity : BaseActivity(), View.OnClickListener, View.OnLongClickListe
         val recycler = findViewById<RecyclerView>(R.id.contacts_list)
         val adapter = recycler.adapter as ContactsAdapter
         adapter.setContacts(chatList)
+        // The contact-requests toolbar item is gated on the request count, so
+        // it has to be re-evaluated when a request arrives while we're open.
+        invalidateOptionsMenu()
     }
 
     fun areNotificationsEnabled(ctx: Context): Boolean =

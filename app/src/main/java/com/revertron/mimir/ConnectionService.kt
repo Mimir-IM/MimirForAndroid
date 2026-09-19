@@ -169,14 +169,18 @@ class ConnectionService : Service() {
         override fun onGroupChatStatus(chatId: Long, status: String) {
             Log.i(TAG, "onGroupChatStatus: chat=$chatId status=$status")
             when (status) {
+                // Chat subscription state is not mediator connection state:
+                // a chat can drop while its mediator, and others, stay up. The
+                // authoritative signal is the connected-mediators set, which
+                // onMediatorAuthenticated/Disconnected maintain.
                 "SUBSCRIBED" -> {
-                    App.app.mediatorStatus = App.MediatorStatus.Connected
+                    App.app.refreshMediatorStatus()
                     LocalBroadcastManager.getInstance(this@ConnectionService).sendBroadcast(
                         Intent("ACTION_MEDIATOR_CONNECTED")
                     )
                 }
                 "DISCONNECTED" -> {
-                    App.app.mediatorStatus = App.MediatorStatus.Disconnected
+                    App.app.refreshMediatorStatus()
                     LocalBroadcastManager.getInstance(this@ConnectionService).sendBroadcast(
                         Intent("ACTION_MEDIATOR_DISCONNECTED")
                     )
@@ -184,6 +188,20 @@ class ConnectionService : Service() {
             }
             broadcastGroupChatStatus(chatId, status)
         }
+        override fun onMediatorInvitation(fromPubkey: ByteArray, mediatorPubkey: ByteArray) {
+            Log.i(TAG, "onMediatorInvitation from ${Hex.toHexString(fromPubkey).take(8)} " +
+                    "for mediator ${Hex.toHexString(mediatorPubkey).take(8)}")
+            LocalBroadcastManager.getInstance(this@ConnectionService).sendBroadcast(
+                Intent("ACTION_MEDIATOR_INVITATION").apply {
+                    putExtra("from_pubkey", fromPubkey)
+                    putExtra("mediator_pubkey", mediatorPubkey)
+                }
+            )
+            NotificationHelper.showMediatorInvitationNotification(
+                this@ConnectionService, fromPubkey, mediatorPubkey
+            )
+        }
+
         override fun onGroupInviteReceived(inviteId: Long, chatId: Long, fromPubkey: ByteArray) {
             LocalBroadcastManager.getInstance(this@ConnectionService).sendBroadcast(
                 Intent("ACTION_GROUP_INVITE_RECEIVED").apply {
@@ -232,16 +250,18 @@ class ConnectionService : Service() {
             // zero-group-chat user whose status dot would otherwise stay red
             // (no chat to subscribe to, so no onGroupChatStatus(SUBSCRIBED)).
             Log.i(TAG, "onMediatorAuthenticated: pubkey=${Hex.toHexString(mediatorPubkey).take(8)}")
-            App.app.mediatorStatus = App.MediatorStatus.Connected
+            App.app.connectedMediators.add(Hex.toHexString(mediatorPubkey).uppercase())
+            App.app.refreshMediatorStatus()
             LocalBroadcastManager.getInstance(this@ConnectionService).sendBroadcast(
-                Intent("ACTION_MEDIATOR_CONNECTED")
+                Intent("ACTION_MEDIATOR_CONNECTED").putExtra("pubkey", mediatorPubkey)
             )
         }
         override fun onMediatorDisconnected(mediatorPubkey: ByteArray) {
             Log.i(TAG, "onMediatorDisconnected: pubkey=${Hex.toHexString(mediatorPubkey).take(8)}")
-            App.app.mediatorStatus = App.MediatorStatus.Disconnected
+            App.app.connectedMediators.remove(Hex.toHexString(mediatorPubkey).uppercase())
+            App.app.refreshMediatorStatus()
             LocalBroadcastManager.getInstance(this@ConnectionService).sendBroadcast(
-                Intent("ACTION_MEDIATOR_DISCONNECTED")
+                Intent("ACTION_MEDIATOR_DISCONNECTED").putExtra("pubkey", mediatorPubkey)
             )
         }
         override fun onIncomingCall(pubkey: ByteArray) {
@@ -372,6 +392,13 @@ class ConnectionService : Service() {
             )
         }
         override fun onContactRequestReceived(requestId: Long) {
+            // The Rust callback only carries the row id; look up the request so
+            // the notification can name the sender.
+            App.app.mimirApp?.getContactRequests()?.firstOrNull { it.id == requestId }?.let {
+                NotificationHelper.showContactRequestNotification(
+                    this@ConnectionService, requestId, it.pubkey, it.nickname
+                )
+            }
             LocalBroadcastManager.getInstance(this@ConnectionService).sendBroadcast(
                 Intent("ACTION_CONTACT_REQUEST_RECEIVED").putExtra("request_id", requestId)
             )
@@ -553,12 +580,12 @@ class ConnectionService : Service() {
                                     attachmentsDir = File(filesDir, "files").absolutePath,
                                 )
                                 app.start(config, appEventListener)
-                                // Apply the persisted "accept-messages from"
-                                // policy now that networking is live; the
-                                // settings activity does the same on every
+                                // Apply the persisted "who can send you contact
+                                // requests" policy now that networking is live;
+                                // the settings activity does the same on every
                                 // change so the gate stays in sync.
-                                val acceptPref = preferences.getString(SettingsData.KEY_ACCEPT_MESSAGES, "everyone")
-                                app.setAcceptOnlyFromContacts(acceptPref == "contacts")
+                                val requestsPref = preferences.getString(SettingsData.KEY_CONTACT_REQUESTS_FROM, "everyone")
+                                app.setBlockStrangerContactRequests(requestsPref == "nobody")
                                 mimirApp = app
                                 Log.i(TAG, "MimirApp networking started, pubkey=${Hex.toHexString(app.publicKey().take(4).toByteArray())}")
                             } catch (e: Exception) {
@@ -608,14 +635,11 @@ class ConnectionService : Service() {
                 val message = intent.getStringExtra("message") ?: ""
                 pubkey?.let {
                     Thread {
-                        try {
-                            // Connect first if needed, then send request
-                            mimirApp?.connectToContact(it)
-                            sleep(2000) // give connection time to establish
-                            mimirApp?.sendContactRequest(it, message)
-                        } catch (e: Exception) {
-                            Log.w(TAG, "sendContactRequest failed: ${e.message}")
-                        }
+                        // Rust queues the request, dials if needed, and flushes
+                        // it when the connection comes up — no need to guess at
+                        // a connect delay here.
+                        try { mimirApp?.sendContactRequest(it, message) }
+                        catch (e: Exception) { Log.w(TAG, "sendContactRequest failed: ${e.message}") }
                     }.start()
                 }
             }
@@ -905,7 +929,16 @@ class ConnectionService : Service() {
                 if (name != null) {
                     Thread {
                         try {
-                            val chatId = mimirApp?.createGroup(name, description, avatar) ?: 0L
+                            // The create screen picks the mediator when there is
+                            // more than one; otherwise fall back to the one
+                            // flagged default in Settings → Advanced → Mediators.
+                            // Both failures below land in the catch, which
+                            // reports them through ACTION_MEDIATOR_ERROR.
+                            val app = mimirApp ?: throw IllegalStateException("MimirApp not started")
+                            val mediatorPk = intent.getByteArrayExtra("mediator_pubkey")
+                                ?: app.getDefaultMediator()
+                                ?: throw IllegalStateException(getString(R.string.no_mediator_configured))
+                            val chatId = app.createGroup(mediatorPk, name, description, avatar)
                             if (chatId != 0L) {
                                 val mediatorAddress = App.app.mimirApp
                                     ?.getGroupChat(chatId)?.mediatorPubkey
@@ -1127,7 +1160,8 @@ class ConnectionService : Service() {
 
         App.app.online = false
         App.app.trackerAnnounced = false
-        App.app.mediatorStatus = App.MediatorStatus.Disconnected
+        App.app.connectedMediators.clear()
+        App.app.refreshMediatorStatus()
 
         updaterThread.quitSafely()
         super.onDestroy()

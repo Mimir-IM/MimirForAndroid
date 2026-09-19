@@ -14,7 +14,9 @@ import android.text.TextWatcher
 import android.util.Log
 import android.view.MenuItem
 import android.view.View
+import android.widget.ArrayAdapter
 import android.widget.FrameLayout
+import android.widget.Spinner
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.AppCompatButton
@@ -23,6 +25,7 @@ import androidx.appcompat.widget.AppCompatImageView
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.appcompat.widget.Toolbar
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import org.bouncycastle.util.encoders.Hex
 import java.io.ByteArrayOutputStream
 
 /**
@@ -81,6 +84,9 @@ class GroupChatEditActivity : BaseActivity() {
 
     // Mode and edit state
     private var mode: Int = MODE_CREATE
+
+    /** Mediators offered by the create-mode picker, in spinner order. */
+    private var mediatorChoices = listOf<uniffi.mimir.StoredMediator>()
     private var chatId: Long = 0
     private var originalName: String = ""
     private var originalDescription: String = ""
@@ -167,6 +173,44 @@ class GroupChatEditActivity : BaseActivity() {
         supportActionBar?.title = getString(R.string.create_new_chat)
         actionButton.text = getString(R.string.create_chat)
         infoText.text = getString(R.string.create_chat_info)
+        setupMediatorPicker()
+    }
+
+    /**
+     * Offer a choice of mediator, defaulting to the one flagged default in
+     * settings. Stays hidden unless there are at least two to choose between —
+     * a one-option spinner is noise, and that is the common case.
+     */
+    private fun setupMediatorPicker() {
+        mediatorChoices = getMimir().getMediators()
+        if (mediatorChoices.size < 2) return
+
+        // Naming a mediator is optional, so fall back to a key prefix rather
+        // than a row of identical "Unnamed mediator" entries.
+        val labels = mediatorChoices.map { m ->
+            m.name.ifEmpty { Hex.toHexString(m.pubkey).take(8).uppercase() }
+        }
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, labels)
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+
+        val spinner = findViewById<Spinner>(R.id.mediator_spinner)
+        spinner.adapter = adapter
+        // getMediators() sorts the default first, so index 0 is the right
+        // pre-selection; find it explicitly rather than relying on that.
+        spinner.setSelection(mediatorChoices.indexOfFirst { it.isDefault }.coerceAtLeast(0))
+        findViewById<View>(R.id.mediator_picker).visibility = View.VISIBLE
+    }
+
+    /**
+     * Mediator the new chat should be created on: whatever the picker shows,
+     * or the stored default when the picker is hidden.
+     */
+    private fun selectedMediator(): ByteArray? {
+        if (mediatorChoices.size >= 2) {
+            val index = findViewById<Spinner>(R.id.mediator_spinner).selectedItemPosition
+            mediatorChoices.getOrNull(index)?.let { return it.pubkey }
+        }
+        return getMimir().getDefaultMediator()
     }
 
     private fun setupEditMode() {
@@ -385,6 +429,7 @@ class GroupChatEditActivity : BaseActivity() {
         intent.putExtra("command", "mediator_create_chat")
         intent.putExtra("name", name)
         intent.putExtra("description", description)
+        selectedMediator()?.let { intent.putExtra("mediator_pubkey", it) }
         avatar?.let { intent.putExtra("avatar", it) }
         startService(intent)
 

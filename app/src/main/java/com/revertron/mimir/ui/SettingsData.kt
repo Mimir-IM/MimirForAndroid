@@ -10,7 +10,7 @@ object SettingsData {
     const val KEY_IMAGES_FORMAT = "images-format"
     const val KEY_IMAGES_QUALITY = "images-quality"
     const val KEY_MESSAGE_FONT_SIZE = "message-font-size"
-    const val KEY_ACCEPT_MESSAGES = "accept-messages"
+    const val KEY_CONTACT_REQUESTS_FROM = "contact-requests-from"
     const val KEY_AUTO_DOWNLOAD_CONTACTS = "auto-download-contacts"
     const val KEY_AUTO_DOWNLOAD_OTHERS = "auto-download-others"
     const val KEY_AUTO_DOWNLOAD_GROUPS = "auto-download-groups"
@@ -148,9 +148,9 @@ object SettingsData {
     fun createReceiveSettings(context: Context): List<SettingsAdapter.Item> {
         return listOf(
             SettingsAdapter.Item(
-                id = R.string.accept_messages_from,
-                titleRes = R.string.accept_messages_from,
-                descriptionRes = R.string.accept_messages_from_desc,
+                id = R.string.contact_requests_from,
+                titleRes = R.string.contact_requests_from,
+                descriptionRes = R.string.contact_requests_from_desc,
                 isSwitch = false,
                 checked = false
             ),

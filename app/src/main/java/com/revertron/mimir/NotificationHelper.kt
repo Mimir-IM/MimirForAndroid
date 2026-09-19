@@ -60,6 +60,8 @@ class NotificationHelper(private val context: Context) {
         const val INCOMING_CALL_ID = 8840
         const val ONGOING_CALL_ID = 8850
         const val GROUP_INVITE_BASE_ID = 9000
+        const val MEDIATOR_INVITATION_BASE_ID = 9500
+        const val CONTACT_REQUEST_BASE_ID = 9500
 
         // Channel IDs
         private const val CHANNEL_SERVICE = "Foreground Service"
@@ -67,6 +69,7 @@ class NotificationHelper(private val context: Context) {
         private const val CHANNEL_CALLS = "Calls"
         private const val CHANNEL_ONGOING_CALLS = "Ongoing calls"
         private const val CHANNEL_GROUP_INVITES = "GroupInvites"
+        private const val CHANNEL_CONTACT_REQUESTS = "ContactRequests"
         private const val CHANNEL_MESSAGES = "Messages"
 
         // Channel ID prefixes for per-contact/group channels
@@ -76,6 +79,7 @@ class NotificationHelper(private val context: Context) {
         // Notification group keys (for visual bundling separation)
         private const val GROUP_KEY_SERVICE = "com.revertron.mimir.SERVICE"
         private const val GROUP_KEY_GROUP_INVITES = "com.revertron.mimir.GROUP_INVITES"
+        private const val GROUP_KEY_CONTACT_REQUESTS = "com.revertron.mimir.CONTACT_REQUESTS"
 
         // Migration preferences
         private const val PREFS_NAME = "notification_prefs"
@@ -88,6 +92,7 @@ class NotificationHelper(private val context: Context) {
             CHANNEL_CALLS,
             CHANNEL_ONGOING_CALLS,
             CHANNEL_GROUP_INVITES,
+            CHANNEL_CONTACT_REQUESTS,
             CHANNEL_MESSAGES
         )
 
@@ -443,6 +448,54 @@ class NotificationHelper(private val context: Context) {
          * @param chatAvatarPath Group chat avatar file path (optional)
          * @param encryptedData Encrypted invitation data
          */
+        /**
+         * A contact says a group invite is waiting on a mediator we don't use.
+         * Tapping opens the mediators screen with the confirmation dialog, since
+         * connecting to an unknown server is the user's decision to make.
+         */
+        fun showMediatorInvitationNotification(
+            context: Context,
+            fromPubkey: ByteArray,
+            mediatorPubkey: ByteArray
+        ) {
+            createGroupInvitesChannel(context)
+
+            if (!hasPostNotificationsPermission(context)) {
+                Log.i(TAG, "Permission for post notifications is not granted")
+                return
+            }
+
+            val intent = Intent(context, MediatorsActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra("invitation_pubkey", mediatorPubkey)
+            }
+            // Distinct request code per mediator, so an invitation to a second
+            // server does not overwrite the first one's pending intent.
+            val requestCode = MEDIATOR_INVITATION_BASE_ID + (mediatorPubkey.contentHashCode() and 0x3FF)
+            val pendingIntent = PendingIntent.getActivity(
+                context, requestCode, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+
+            val contactName = App.app.mimirApp?.getContactByPubkey(fromPubkey)?.name.orEmpty()
+            val senderDisplay = contactName.ifEmpty { Hex.toHexString(fromPubkey).take(8) }
+
+            val notification = NotificationCompat.Builder(context, CHANNEL_GROUP_INVITES)
+                .setSmallIcon(R.drawable.ic_mannaz_notification)
+                .setContentTitle(context.getString(R.string.mediator_invitation))
+                .setContentText(context.getString(R.string.mediator_invitation_notification, senderDisplay))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+                .setAutoCancel(true)
+                .setContentIntent(pendingIntent)
+                .setDefaults(Notification.DEFAULT_ALL)
+                .setGroup(GROUP_KEY_GROUP_INVITES)
+                .build()
+
+            val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.notify(requestCode, notification)
+        }
+
         fun showGroupInviteNotification(
             context: Context,
             inviteId: Long,
@@ -524,6 +577,94 @@ class NotificationHelper(private val context: Context) {
             val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             val notificationId = GROUP_INVITE_BASE_ID + (inviteId % 1000).toInt()
             notificationManager.cancel(notificationId)
+        }
+
+        /**
+         * Shows a notification for an incoming contact request. Tapping it
+         * opens the contact requests screen, where it can be accepted or
+         * declined.
+         *
+         * @param context Application context
+         * @param requestId Contact request database ID
+         * @param pubkey Requesting peer's public key, used for the display name
+         * @param nickname Nickname carried by the request (unverified)
+         */
+        fun showContactRequestNotification(context: Context, requestId: Long, pubkey: ByteArray, nickname: String) {
+            if (!hasPostNotificationsPermission(context)) {
+                Log.i(TAG, "Permission for post notifications is not granted")
+                return
+            }
+            createContactRequestsChannel(context)
+
+            val intent = Intent(context, ContactRequestsActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            val pendingIntent = PendingIntent.getActivity(
+                context,
+                CONTACT_REQUEST_BASE_ID + (requestId % 1000).toInt(),
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+
+            // The request carries a nickname, but it is unverified — prefer a
+            // locally-known name and fall back to a key prefix.
+            val contactName = App.app.mimirApp?.getContactByPubkey(pubkey)?.name.orEmpty()
+            val senderDisplay = when {
+                contactName.isNotEmpty() -> contactName
+                nickname.isNotEmpty() -> nickname
+                else -> Hex.toHexString(pubkey).take(8)
+            }
+
+            val notification = NotificationCompat.Builder(context, CHANNEL_CONTACT_REQUESTS)
+                .setSmallIcon(R.drawable.ic_mannaz_notification)
+                .setContentTitle(context.getString(R.string.contact_request_notification_title))
+                .setContentText(context.getString(R.string.contact_request_notification_text, senderDisplay))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_SOCIAL)
+                .setAutoCancel(true)
+                .setContentIntent(pendingIntent)
+                .setDefaults(Notification.DEFAULT_ALL)
+                .setGroup(GROUP_KEY_CONTACT_REQUESTS)
+                .build()
+
+            val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.notify(CONTACT_REQUEST_BASE_ID + (requestId % 1000).toInt(), notification)
+        }
+
+        /**
+         * Cancels the notification for a contact request that has been handled.
+         */
+        fun cancelContactRequestNotification(context: Context, requestId: Long) {
+            val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.cancel(CONTACT_REQUEST_BASE_ID + (requestId % 1000).toInt())
+        }
+
+        /**
+         * Creates notification channel for contact requests.
+         */
+        private fun createContactRequestsChannel(context: Context) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                if (notificationManager.getNotificationChannel(CHANNEL_CONTACT_REQUESTS) == null) {
+                    val channel = NotificationChannel(
+                        CHANNEL_CONTACT_REQUESTS,
+                        "Contact Requests",
+                        NotificationManager.IMPORTANCE_HIGH
+                    ).apply {
+                        description = "Notifications for incoming contact requests"
+                        val ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                        setSound(
+                            ringtoneUri,
+                            AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                .build()
+                        )
+                        setShowBadge(true)
+                    }
+                    notificationManager.createNotificationChannel(channel)
+                }
+            }
         }
 
         /**

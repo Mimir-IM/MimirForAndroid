@@ -95,18 +95,36 @@ class ContactsAdapter(
         // Hide group chat icon for regular contacts
         holder.groupChatIcon.visibility = View.GONE
 
-        // Check if there's a draft - show it instead of the last message
+        val context = holder.itemView.context
+
+        // Subtitle priority: draft > pending/declined request > last message.
+        // A contact we asked to connect with isn't a normal chat yet, so the
+        // request state matters more than whatever was last said.
         if (contact.draft != null) {
-            val draftText = buildDraftText(contact.draft, holder.itemView.context)
-            holder.lastMessage.text = draftText
+            holder.lastMessage.text = buildDraftText(contact.draft, context)
+        } else if (contact.requestStatus != ChatListItem.REQUEST_NONE) {
+            holder.lastMessage.text = context.getString(
+                if (contact.requestStatus == ChatListItem.REQUEST_DECLINED)
+                    R.string.contact_request_declined_short
+                else
+                    R.string.contact_request_pending_short
+            )
         } else {
             // Set last message
             val text = contact.lastMessageText
             if (text.isNullOrEmpty()) {
-                holder.lastMessage.text = holder.itemView.context.getString(R.string.empty_chat)
+                holder.lastMessage.text = context.getString(R.string.empty_chat)
             } else {
                 holder.lastMessage.text = text
             }
+        }
+
+        // A pending/declined request takes the unread-count slot: "?" while we
+        // wait for an answer, "!" once it was declined.
+        if (contact.requestStatus != ChatListItem.REQUEST_NONE) {
+            holder.unreadCount.text =
+                if (contact.requestStatus == ChatListItem.REQUEST_DECLINED) "!" else "?"
+            holder.unreadCount.visibility = View.VISIBLE
         }
 
         // Delivered icon not available in the current data model

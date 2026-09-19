@@ -37,6 +37,13 @@ class AdvancedSettingsActivity : BaseActivity(), SettingsAdapter.Listener {
                 checked = false
             ),
             SettingsAdapter.Item(
+                id = R.string.mediators,
+                titleRes = R.string.mediators,
+                descriptionRes = R.string.mediators_desc,
+                isSwitch = false,
+                checked = false
+            ),
+            SettingsAdapter.Item(
                 id = R.string.fix_corrupted_messages,
                 titleRes = R.string.fix_corrupted_messages,
                 descriptionRes = R.string.fix_corrupted_messages_desc,
@@ -108,6 +115,10 @@ class AdvancedSettingsActivity : BaseActivity(), SettingsAdapter.Listener {
         when (id) {
             R.string.configure_peers -> {
                 val intent = Intent(this, PeersActivity::class.java)
+                startActivity(intent, animFromRight.toBundle())
+            }
+            R.string.mediators -> {
+                val intent = Intent(this, MediatorsActivity::class.java)
                 startActivity(intent, animFromRight.toBundle())
             }
             R.string.fix_corrupted_messages -> {
