@@ -531,4 +531,35 @@
     <string name="file_too_large_max">File is too large. Maximum size is 1024 MB.</string>
     <string name="failed_to_create_file_in_downloads">Failed to create file in Downloads</string>
     <string name="invite_sent_to">Invite sent to %1$s</string>
+    <!-- Channels -->
+    <string name="create_channel">Create channel</string>
+    <string name="create_new_channel">Create new channel</string>
+    <string name="channel_name">Channel name:</string>
+    <string name="channel_name_hint">News, blog, etc.</string>
+    <string name="channel_description">Channel description:</string>
+    <string name="channel_description_hint">What this channel is about.</string>
+    <string name="create_channel_info">Only you can post in a channel. Subscribers read it.</string>
+    <string name="channel_public_label">Public channel</string>
+    <string name="channel_public_hint">Anyone with the link can subscribe. A public channel is not private: its key travels in the link, so the mediator can read the posts.</string>
+    <string name="channel_created_successfully">Channel created!</string>
+    <string name="channel">Channel</string>
+    <string name="channel_info">Channel info</string>
+    <string name="edit_channel_info">Edit channel info</string>
+    <string name="channel_subscribers">%1$d subscribers, %2$d online</string>
+    <string name="channel_share_link">Share channel link</string>
+    <string name="channel_link_copied">Channel link copied</string>
+    <string name="channel_link_private">A private channel has no shareable link — invite people instead.</string>
+    <string name="channel_join_title">Channel invite</string>
+    <string name="channel_join_prompt">Subscribe to this channel?</string>
+    <string name="channel_join_mediator">Mediator: %1$s</string>
+    <string name="channel_join_warning">Subscribing registers you on the mediator of this channel, which shows its operator your public key and address. A public channel is readable by that operator too — its key is part of the link.</string>
+    <string name="channel_join_action">Subscribe</string>
+    <string name="channel_joining">Subscribing…</string>
+    <string name="channel_join_failed">Could not subscribe to the channel</string>
+    <string name="channel_invalid_link">Invalid channel link</string>
+    <string name="leave_channel">Unsubscribe</string>
+    <string name="delete_channel">Delete channel</string>
+    <string name="channel_looking_up">Looking up the channel…</string>
+    <string name="channel_lookup_failed">Could not reach the mediator to look this channel up. You can still subscribe.</string>
+    <string name="channel_subscriber_count">%1$d subscribers</string>
 </resources>

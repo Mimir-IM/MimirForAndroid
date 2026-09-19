@@ -360,23 +360,31 @@
                 android:background="?android:attr/listDivider"
                 android:layout_marginVertical="8dp" />
 
-            <!-- Members Section Header -->
-            <androidx.appcompat.widget.AppCompatTextView
+            <!-- Members Section. Hidden for channels: a channel never
+                 discloses who is subscribed, to anyone, owner included. -->
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/members_section"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="8dp"
-                android:text="@string/members"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:alpha="0.7" />
+                android:orientation="vertical">
 
-            <!-- Members List -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/members_list"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="false" />
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="8dp"
+                    android:text="@string/members"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:alpha="0.7" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/members_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 

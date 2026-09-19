@@ -21,6 +21,7 @@ import androidx.appcompat.widget.Toolbar
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.revertron.mimir.net.ChannelLinkCodec
 import com.revertron.mimir.ui.GroupMemberAdapter
 import org.bouncycastle.util.encoders.Hex
 import uniffi.mimir.StoredMember
@@ -40,6 +41,7 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
 
         private const val PERM_OWNER = 0x80
         private const val PERM_ADMIN = 0x40
+        private const val PERM_READ_ONLY = 0x08
         private const val PERM_MOD   = 0x20
     }
 
@@ -54,6 +56,11 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
     private var myPermissions: Int = 0
     private var memberCount: Int = 0
     private var onlineCount: Int = 0
+
+    /** Broadcast chat: no member list, counts only. */
+    private var isChannel: Boolean = false
+    private var isPublicChannel: Boolean = false
+    private var subscriberCount: Int = 0
 
     private val mediatorReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -109,6 +116,14 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
                     val intentChatId = intent.getLongExtra("chat_id", 0)
                     if (intentChatId == chatId) refreshMemberStatus()
                 }
+                "ACTION_CHAT_STATS" -> {
+                    val intentChatId = intent.getLongExtra("chat_id", 0)
+                    if (intentChatId == chatId) {
+                        subscriberCount = intent.getIntExtra("subscribers", subscriberCount)
+                        onlineCount = intent.getIntExtra("online", onlineCount)
+                        updateMemberCount()
+                    }
+                }
                 "ACTION_MEMBER_ONLINE_STATUS" -> {
                     val intentChatId = intent.getLongExtra("chat_id", 0)
                     if (intentChatId == chatId) {
@@ -155,6 +170,16 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
         val chatInfo = getMimir().getGroupChat(chatId)
         if (chatInfo != null) {
             ownerPubkey = chatInfo.ownerPubkey
+            isChannel = chatInfo.isChannel
+            isPublicChannel = chatInfo.isPublic
+            if (isChannel) {
+                // No member list to read permissions from, so ownership is
+                // decided by the key the chat row records.
+                isOwner = ownerPubkey.contentEquals(currentUserPubkey)
+                myPermissions = if (isOwner) PERM_OWNER else PERM_READ_ONLY
+                subscriberCount = chatInfo.subscriberCount
+                onlineCount = chatInfo.onlineCount
+            }
         } else {
             Log.e(TAG, "Chat $chatId not found in database")
             finish()
@@ -163,7 +188,34 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
 
         setupUI()
         setupScrollListener()
-        loadMembers()
+        if (isChannel) refreshChannelStats() else loadMembers()
+    }
+
+    /**
+     * Counts are pulled, never pushed: with thousands of subscribers,
+     * broadcasting every join is exactly the fanout channels exist to avoid.
+     */
+    private fun refreshChannelStats() {
+        Thread {
+            try {
+                val stats = getMimir().refreshChatStats(chatId)
+                runOnUiThread {
+                    subscriberCount = stats.subscribers.toInt()
+                    onlineCount = stats.online.toInt()
+                    updateMemberCount()
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "refreshChatStats failed: ${e.message}")
+            }
+        }.start()
+    }
+
+    /** Shareable link for a public channel; null for anything else. */
+    private fun channelLink(): String? {
+        if (!isChannel || !isPublicChannel) return null
+        val chat = getMimir().getGroupChat(chatId) ?: return null
+        if (chat.mediatorPubkey.size != 32 || chat.sharedKey.size != 32) return null
+        return ChannelLinkCodec.encode(chat.mediatorPubkey, chatId, chat.sharedKey)
     }
 
     private fun setupScrollListener() {
@@ -214,7 +266,9 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
         }
 
         // Set member count
-        memberCount = getMimir().getMemberCount(chatId)
+        if (!isChannel) {
+            memberCount = getMimir().getMemberCount(chatId)
+        }
         updateMemberCount()
 
         // Set description if available
@@ -227,10 +281,19 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
             descriptionSection.visibility = View.GONE
         }
 
-        // Set invite link
+        // Set invite link. A public channel's link carries its key, so it is
+        // the real thing; a private channel has none and the row is hidden.
         val inviteLinkText = findViewById<AppCompatTextView>(R.id.invite_link_text)
-        val inviteLink = "mimir://g/$chatId"
+        val inviteLink = channelLink() ?: "mimir://g/$chatId"
         inviteLinkText.text = inviteLink
+        if (isChannel && !isPublicChannel) {
+            findViewById<View>(R.id.invite_link_section).visibility = View.GONE
+        }
+
+        if (isChannel) {
+            // A channel discloses counts, never a roster.
+            findViewById<View>(R.id.members_section).visibility = View.GONE
+        }
 
         // Setup click listeners
         val messageButton = findViewById<LinearLayoutCompat>(R.id.btn_message)
@@ -254,11 +317,15 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
         if (isOwner) {
             // Show "Delete" for owners
             leaveIcon?.setImageResource(R.drawable.ic_delete)
-            leaveText?.text = getString(R.string.delete_group)
+            leaveText?.text = getString(
+                if (isChannel) R.string.delete_channel else R.string.delete_group
+            )
         } else {
             // Show "Leave" for non-owners
             leaveIcon?.setImageResource(R.drawable.ic_location_exit)
-            leaveText?.text = getString(R.string.leave_group)
+            leaveText?.text = getString(
+                if (isChannel) R.string.leave_channel else R.string.leave_group
+            )
         }
 
         leaveButton.setOnClickListener {
@@ -273,12 +340,20 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
             val clipboard: ClipboardManager = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
             val clip = ClipData.newPlainText("mimir group invite link", inviteLink)
             clipboard.setPrimaryClip(clip)
-            showShortSnackbar(R.string.copied_to_clipboard)
+            showShortSnackbar(
+                if (isChannel) R.string.channel_link_copied else R.string.copied_to_clipboard
+            )
         }
 
         findViewById<AppCompatImageView>(R.id.qr_code_button).setOnClickListener {
             // TODO: Show QR code dialog
             showShortSnackbar(R.string.not_yet_implemented)
+        }
+
+        // A public channel is joined by link, so there is nobody to add; a
+        // private one is still grown by invite, exactly like a group.
+        if (isChannel && isPublicChannel) {
+            findViewById<View>(R.id.add_members_button).visibility = View.GONE
         }
 
         findViewById<LinearLayoutCompat>(R.id.add_members_button).setOnClickListener {
@@ -330,6 +405,13 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
         val memberCountText = findViewById<AppCompatTextView>(R.id.member_count)
         val toolbarSubtitle = findViewById<AppCompatTextView>(R.id.toolbar_subtitle)
 
+        if (isChannel) {
+            val text = getString(R.string.channel_subscribers, subscriberCount, onlineCount)
+            memberCountText.text = text
+            toolbarSubtitle.text = text
+            return
+        }
+
         // Set member count text
         val countText = if (onlineCount > 0) {
             getString(R.string.member_count_online, memberCount, onlineCount)
@@ -343,6 +425,11 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
     }
 
     private fun refreshMemberStatus() {
+        // A channel has no roster to reload — pull the counts instead.
+        if (isChannel) {
+            refreshChannelStats()
+            return
+        }
         loadMembers()
         updateOnlineCount()
     }
@@ -483,6 +570,7 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
             addAction("ACTION_MEDIATOR_ROLE_CHANGED")
             addAction("ACTION_MEDIATOR_ERROR")
             addAction("ACTION_MEMBERS_SYNCED")
+            addAction("ACTION_CHAT_STATS")
             addAction("ACTION_MEMBER_ONLINE_STATUS")
         }
         LocalBroadcastManager.getInstance(this).registerReceiver(mediatorReceiver, filter)

@@ -62,6 +62,7 @@
 
             <!-- Chat Name -->
             <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/name_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/group_name"
@@ -99,6 +100,7 @@
 
             <!-- Chat Description -->
             <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/description_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/group_description"
@@ -158,6 +160,32 @@
                     android:id="@+id/mediator_spinner"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <!-- Channel visibility. Create mode, channel kind only. -->
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/channel_visibility"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginBottom="16dp"
+                android:visibility="gone">
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/public_channel_switch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/channel_public_label"
+                    android:textSize="16sp" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/channel_public_hint"
+                    android:textSize="12sp"
+                    android:alpha="0.7"
+                    android:layout_marginTop="4dp" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 

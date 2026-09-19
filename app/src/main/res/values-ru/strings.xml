@@ -470,4 +470,35 @@
     <string name="file_too_large_max">Файл слишком большой. Максимальный размер 1024 МБ.</string>
     <string name="failed_to_create_file_in_downloads">Не удалось создать файл в Загрузках</string>
     <string name="invite_sent_to">Приглашение отправлено: %1$s</string>
+    <!-- Каналы -->
+    <string name="create_channel">Создать канал</string>
+    <string name="create_new_channel">Создать новый канал</string>
+    <string name="channel_name">Название канала:</string>
+    <string name="channel_name_hint">Новости, блог и т.п.</string>
+    <string name="channel_description">Описание канала:</string>
+    <string name="channel_description_hint">О чём этот канал.</string>
+    <string name="create_channel_info">В канале пишете только вы. Подписчики читают.</string>
+    <string name="channel_public_label">Публичный канал</string>
+    <string name="channel_public_hint">Подписаться сможет любой, у кого есть ссылка. Публичный канал не приватен: ключ передаётся в ссылке, поэтому медиатор может читать записи.</string>
+    <string name="channel_created_successfully">Канал создан!</string>
+    <string name="channel">Канал</string>
+    <string name="channel_info">О канале</string>
+    <string name="edit_channel_info">Изменить данные канала</string>
+    <string name="channel_subscribers">%1$d подписчиков, %2$d в сети</string>
+    <string name="channel_share_link">Поделиться ссылкой</string>
+    <string name="channel_link_copied">Ссылка на канал скопирована</string>
+    <string name="channel_link_private">У приватного канала нет общей ссылки — приглашайте людей вручную.</string>
+    <string name="channel_join_title">Приглашение в канал</string>
+    <string name="channel_join_prompt">Подписаться на этот канал?</string>
+    <string name="channel_join_mediator">Медиатор: %1$s</string>
+    <string name="channel_join_warning">При подписке вы регистрируетесь на медиаторе этого канала, и его оператор увидит ваш публичный ключ и адрес. Публичный канал доступен для чтения и оператору — его ключ является частью ссылки.</string>
+    <string name="channel_join_action">Подписаться</string>
+    <string name="channel_joining">Подписываемся…</string>
+    <string name="channel_join_failed">Не удалось подписаться на канал</string>
+    <string name="channel_invalid_link">Неверная ссылка на канал</string>
+    <string name="leave_channel">Отписаться</string>
+    <string name="delete_channel">Удалить канал</string>
+    <string name="channel_looking_up">Ищем канал…</string>
+    <string name="channel_lookup_failed">Не удалось связаться с медиатором, чтобы посмотреть канал. Подписаться всё равно можно.</string>
+    <string name="channel_subscriber_count">%1$d подписчиков</string>
 </resources>

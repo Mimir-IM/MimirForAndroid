@@ -64,6 +64,9 @@ class GroupChatActivity : BaseChatActivity() {
 
     private lateinit var groupChat: GroupChat
     private var mediatorAddress: ByteArray? = null
+
+    /** Broadcast chat: counts instead of a member list, composer for the owner only. */
+    private var isChannel: Boolean = false
     private lateinit var publicKey: ByteArray
     private val mainHandler = Handler(Looper.getMainLooper())
     private val messageProvider by lazy { MimirMessageProvider(App.app.mimirApp!!, this) }
@@ -184,6 +187,11 @@ class GroupChatActivity : BaseChatActivity() {
                     }
                 }
                 "ACTION_MEMBERS_SYNCED" -> mainHandler.post { updateMemberCount() }
+                "ACTION_CHAT_STATS" -> {
+                    if (intent.getLongExtra("chat_id", 0) == groupChat.chatId) {
+                        mainHandler.post { updateMemberCount() }
+                    }
+                }
                 "ACTION_MEMBER_ONLINE_STATUS" -> mainHandler.post { updateMemberCount() }
             }
         }
@@ -235,8 +243,10 @@ class GroupChatActivity : BaseChatActivity() {
         mediatorAddress = intent.getByteArrayExtra(EXTRA_MEDIATOR_ADDRESS)
             ?: MediatorManager.getDefaultMediatorPubkey()
 
-        val memberCount = getMimir().getMemberCount(chatId)
-        val readOnly = getMimir().getGroupChat(chatId)?.readOnly ?: false
+        val storedChat = getMimir().getGroupChat(chatId)
+        isChannel = storedChat?.isChannel ?: false
+        val memberCount = if (isChannel) storedChat?.subscriberCount ?: 0 else getMimir().getMemberCount(chatId)
+        val readOnly = storedChat?.readOnly ?: false
 
         if (chatId == 0L || chatName == null || mediatorAddress == null) {
             Log.e(TAG, "Missing required extras: chat_id, chat_name, or mediator_address")
@@ -267,9 +277,7 @@ class GroupChatActivity : BaseChatActivity() {
 
         // Set title, subtitle, and avatar
         setToolbarTitle(groupChat.name)
-        setToolbarSubtitle(getString(R.string.member_count,
-            groupChat.memberCount,
-            getMimir().getOnlineMemberCount(groupChat.chatId)))
+        updateMemberCount()
         setupAvatar(groupChat.avatar)
 
         // Setup message list
@@ -458,6 +466,7 @@ class GroupChatActivity : BaseChatActivity() {
         val statusFilter = IntentFilter().apply {
             addAction("ACTION_GROUP_CHAT_STATUS")
             addAction("ACTION_MEMBERS_SYNCED")
+            addAction("ACTION_CHAT_STATS")
             addAction("ACTION_MEMBER_ONLINE_STATUS")
         }
         LocalBroadcastManager.getInstance(this).registerReceiver(groupChatStatusReceiver, statusFilter)
@@ -573,7 +582,13 @@ class GroupChatActivity : BaseChatActivity() {
         super.onCreateOptionsMenu(menu)
         menuInflater.inflate(R.menu.menu_group_chat, menu)
 
-        if (groupChat.readOnly) {
+        if (isChannel && !groupChat.isOwner) {
+            // A subscriber is read-only by design, not by demotion: offer a
+            // real unsubscribe, which also drops their row on the mediator.
+            menu.findItem(R.id.add_member)?.isVisible = false
+            menu.findItem(R.id.delete_group)?.isVisible = false
+            menu.findItem(R.id.leave_group)?.title = getString(R.string.leave_channel)
+        } else if (groupChat.readOnly) {
             // In read-only mode, only show delete (local cleanup)
             menu.findItem(R.id.add_member)?.isVisible = false
             menu.findItem(R.id.mute_group)?.isVisible = false
@@ -818,6 +833,17 @@ class GroupChatActivity : BaseChatActivity() {
     }
 
     private fun updateMemberCount() {
+        // A channel has no member list to count: the mediator hands out
+        // totals only, and those live on the chat row.
+        if (isChannel) {
+            val chat = getMimir().getGroupChat(groupChat.chatId)
+            val subscribers = chat?.subscriberCount ?: 0
+            groupChat = groupChat.copy(memberCount = subscribers)
+            findViewById<AppCompatTextView>(R.id.subtitle).text =
+                getString(R.string.channel_subscribers, subscribers, chat?.onlineCount ?: 0)
+            return
+        }
+
         val total = getMimir().getMemberCount(groupChat.chatId)
         val online = getMimir().getOnlineMemberCount(groupChat.chatId)
 
@@ -893,7 +919,7 @@ class GroupChatActivity : BaseChatActivity() {
      */
     private fun applyReadOnlyMode() {
         findViewById<View>(R.id.tools).visibility = View.GONE
-        setToolbarSubtitle(getString(R.string.read_only))
+        if (isChannel) updateMemberCount() else setToolbarSubtitle(getString(R.string.read_only))
         showConnectionStatus(MediatorManager.GroupChatStatus.READ_ONLY)
         invalidateOptionsMenu()
     }

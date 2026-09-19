@@ -235,6 +235,15 @@ class ConnectionService : Service() {
                 Intent("ACTION_MEMBERS_SYNCED").putExtra("chat_id", chatId)
             )
         }
+        override fun onChatStats(chatId: Long, subscribers: UInt, online: UInt) {
+            LocalBroadcastManager.getInstance(this@ConnectionService).sendBroadcast(
+                Intent("ACTION_CHAT_STATS").apply {
+                    putExtra("chat_id", chatId)
+                    putExtra("subscribers", subscribers.toInt())
+                    putExtra("online", online.toInt())
+                }
+            )
+        }
         override fun onGroupMemberOnline(chatId: Long, pubkey: ByteArray, online: Boolean) {
             Log.i(TAG, "onGroupMemberOnline: chat=$chatId pubkey=${Hex.toHexString(pubkey).take(8)} online=$online")
             LocalBroadcastManager.getInstance(this@ConnectionService).sendBroadcast(
@@ -938,7 +947,15 @@ class ConnectionService : Service() {
                             val mediatorPk = intent.getByteArrayExtra("mediator_pubkey")
                                 ?: app.getDefaultMediator()
                                 ?: throw IllegalStateException(getString(R.string.no_mediator_configured))
-                            val chatId = app.createGroup(mediatorPk, name, description, avatar)
+                            val isChannel = intent.getBooleanExtra("channel", false)
+                            val chatId = if (isChannel) {
+                                app.createChannel(
+                                    mediatorPk, name, description, avatar,
+                                    intent.getBooleanExtra("public", false),
+                                )
+                            } else {
+                                app.createGroup(mediatorPk, name, description, avatar)
+                            }
                             if (chatId != 0L) {
                                 val mediatorAddress = App.app.mimirApp
                                     ?.getGroupChat(chatId)?.mediatorPubkey

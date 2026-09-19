@@ -191,6 +191,10 @@
             <meta-data android:name="android.support.PARENT_ACTIVITY" android:value=".MainActivity" />
         </activity>
 
+        <activity android:name=".ChannelJoinActivity" android:exported="false" android:parentActivityName=".MainActivity">
+            <meta-data android:name="android.support.PARENT_ACTIVITY" android:value=".MainActivity" />
+        </activity>
+
         <activity android:name=".GroupInfoActivity" android:exported="false" android:parentActivityName=".GroupChatActivity">
             <meta-data android:name="android.support.PARENT_ACTIVITY" android:value=".GroupChatActivity" />
         </activity>

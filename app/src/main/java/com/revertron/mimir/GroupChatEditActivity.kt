@@ -22,6 +22,7 @@ import androidx.appcompat.widget.AppCompatButton
 import androidx.appcompat.widget.AppCompatEditText
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.appcompat.widget.AppCompatTextView
+import androidx.appcompat.widget.SwitchCompat
 import androidx.appcompat.widget.Toolbar
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import org.bouncycastle.util.encoders.Hex
@@ -55,6 +56,9 @@ class GroupChatEditActivity : BaseActivity() {
         const val MODE_CREATE = 0
         const val MODE_EDIT = 1
 
+        /** Create mode: build a channel instead of a group. */
+        const val EXTRA_CHANNEL = "channel"
+
         // Edit mode extras
         const val EXTRA_CHAT_ID = "chat_id"
         const val EXTRA_CHAT_NAME = "chat_name"
@@ -84,6 +88,9 @@ class GroupChatEditActivity : BaseActivity() {
     // Mode and edit state
     private var mode: Int = MODE_CREATE
 
+    /** Create mode: are we making a channel rather than a group? */
+    private var isChannel: Boolean = false
+
     /** Mediators offered by the create-mode picker, in spinner order. */
     private var mediatorChoices = listOf<uniffi.mimir.StoredMediator>()
     private var chatId: Long = 0
@@ -105,7 +112,10 @@ class GroupChatEditActivity : BaseActivity() {
                     val mediatorAddress = intent.getByteArrayExtra("mediator_address")
 
                     showProgress(false)
-                    showShortSnackbar(R.string.chat_created_successfully)
+                    showShortSnackbar(
+                        if (isChannel) R.string.channel_created_successfully
+                        else R.string.chat_created_successfully
+                    )
 
                     // Open the new group chat
                     val chatIntent = Intent(this@GroupChatEditActivity, GroupChatActivity::class.java)
@@ -155,6 +165,11 @@ class GroupChatEditActivity : BaseActivity() {
         // Determine mode
         mode = intent.getIntExtra(EXTRA_MODE, MODE_CREATE)
         chatId = intent.getLongExtra(EXTRA_CHAT_ID, 0)
+        isChannel = if (mode == MODE_EDIT) {
+            getMimir().getGroupChat(chatId)?.isChannel ?: false
+        } else {
+            intent.getBooleanExtra(EXTRA_CHANNEL, false)
+        }
 
         setupViews()
         setupListeners()
@@ -169,10 +184,27 @@ class GroupChatEditActivity : BaseActivity() {
     }
 
     private fun setupCreateMode() {
-        supportActionBar?.title = getString(R.string.create_new_chat)
-        actionButton.text = getString(R.string.create_chat)
-        infoText.text = getString(R.string.create_chat_info)
+        if (isChannel) {
+            supportActionBar?.title = getString(R.string.create_new_channel)
+            actionButton.text = getString(R.string.create_channel)
+            infoText.text = getString(R.string.create_channel_info)
+            findViewById<View>(R.id.channel_visibility).visibility = View.VISIBLE
+            applyChannelLabels()
+        } else {
+            supportActionBar?.title = getString(R.string.create_new_chat)
+            actionButton.text = getString(R.string.create_chat)
+            infoText.text = getString(R.string.create_chat_info)
+        }
         setupMediatorPicker()
+    }
+
+    /** Swap the group wording for channel wording on the shared form. */
+    private fun applyChannelLabels() {
+        if (avatarBitmap == null) avatarImage.setImageResource(R.drawable.ic_bullhorn_outline)
+        nameEdit.hint = getString(R.string.channel_name_hint)
+        descriptionEdit.hint = getString(R.string.channel_description_hint)
+        findViewById<AppCompatTextView>(R.id.name_label)?.text = getString(R.string.channel_name)
+        findViewById<AppCompatTextView>(R.id.description_label)?.text = getString(R.string.channel_description)
     }
 
     /**
@@ -213,7 +245,9 @@ class GroupChatEditActivity : BaseActivity() {
     }
 
     private fun setupEditMode() {
-        supportActionBar?.title = getString(R.string.edit_group_info)
+        if (isChannel) applyChannelLabels()
+        supportActionBar?.title =
+            if (isChannel) getString(R.string.edit_channel_info) else getString(R.string.edit_group_info)
         actionButton.text = getString(R.string.save_changes)
         infoText.text = getString(R.string.edit_chat_info)
 
@@ -428,6 +462,10 @@ class GroupChatEditActivity : BaseActivity() {
         intent.putExtra("command", "mediator_create_chat")
         intent.putExtra("name", name)
         intent.putExtra("description", description)
+        intent.putExtra("channel", isChannel)
+        if (isChannel) {
+            intent.putExtra("public", findViewById<SwitchCompat>(R.id.public_channel_switch).isChecked)
+        }
         selectedMediator()?.let { intent.putExtra("mediator_pubkey", it) }
         avatar?.let { intent.putExtra("avatar", it) }
         startService(intent)

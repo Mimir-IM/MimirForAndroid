@@ -3,6 +3,7 @@ package com.revertron.mimir
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import com.revertron.mimir.net.ChannelLinkCodec
 import com.revertron.mimir.net.InviteLinkCodec
 import java.net.URLDecoder
 
@@ -12,6 +13,13 @@ class UriHandlerActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_uri_handler)
+
+        // A link opens the app here, not in MainActivity — and MainActivity is
+        // what normally tells the service to light up networking. Without this
+        // a cold-start link has no network at all: no mediator to look a
+        // channel up on, no peer to answer a call invite. The service ignores
+        // a second "start", so this is safe when the app is already running.
+        startService(Intent(this, ConnectionService::class.java).putExtra("command", "start"))
     }
 
     override fun onStart() {
@@ -42,8 +50,10 @@ class UriHandlerActivity : BaseActivity() {
         }
         // Dispatch table
         //   mimir://gc/<pubkey>/<sid>#<key>   — group-call invite
+        //   mimir://c/<pubkey>/<chatId>#<key> — public-channel invite
         //   mimir://mm/u/<pubkey>/<name>      — user / contact-add (legacy authority "mm")
         //   https://go.mimir.im/u/<pubkey>/<name>   — web mirror of the contact-add link
+        //   https://go.mimir.im/c/<pubkey>/<chatId>#<key> — web mirror of a channel link
         //
         // For `mimir://` links the discriminator is the URI authority (host);
         // for web links the authority is always `go.mimir.im` and the first path
@@ -63,6 +73,7 @@ class UriHandlerActivity : BaseActivity() {
     private fun routeMimirUri(uri: Uri): Boolean {
         return when (uri.host) {
             "gc" -> { openGroupCall(uri); true }
+            "c" -> { openChannelInvite(ChannelLinkCodec.parse(uri)); true }
             "mm" -> routeEntityPath(uri.path?.trim('/').orEmpty().split("/"))
             else -> false
         }
@@ -72,7 +83,12 @@ class UriHandlerActivity : BaseActivity() {
     private fun routeWebUri(uri: Uri): Boolean {
         // Only our own web domain is registered in the manifest, but double-check.
         if (uri.host != "go.mimir.im") return false
-        return routeEntityPath(uri.path?.trim('/').orEmpty().split("/"))
+        val parts = uri.path?.trim('/').orEmpty().split("/")
+        if (parts.firstOrNull() == "c") {
+            openChannelInvite(ChannelLinkCodec.fromWebParts(parts, uri.fragment))
+            return true
+        }
+        return routeEntityPath(parts)
     }
 
     /**
@@ -101,6 +117,29 @@ class UriHandlerActivity : BaseActivity() {
             .putExtra(GroupCallActivity.EXTRA_SESSION_ID, invite.sessionId)
             .putExtra(GroupCallActivity.EXTRA_SESSION_KEY, invite.sessionKey)
         startActivity(intent)
+    }
+
+    private fun openChannelInvite(invite: ChannelLinkCodec.ChannelInvite?) {
+        if (invite == null) {
+            showToastBeforeFinish(R.string.channel_invalid_link)
+            return
+        }
+        // Already subscribed: just open it rather than re-joining.
+        val existing = getMimir().getGroupChat(invite.chatId)
+        if (existing != null) {
+            startActivity(
+                Intent(this, GroupChatActivity::class.java)
+                    .putExtra(GroupChatActivity.EXTRA_CHAT_ID, invite.chatId)
+                    .putExtra(GroupChatActivity.EXTRA_CHAT_NAME, existing.name)
+            )
+            return
+        }
+        startActivity(
+            Intent(this, ChannelJoinActivity::class.java)
+                .putExtra(ChannelJoinActivity.EXTRA_MEDIATOR_PUBKEY, invite.mediatorPubkey)
+                .putExtra(ChannelJoinActivity.EXTRA_CHAT_ID, invite.chatId)
+                .putExtra(ChannelJoinActivity.EXTRA_SHARED_KEY, invite.sharedKey)
+        )
     }
 
     private fun openAddContact(parts: List<String>) {

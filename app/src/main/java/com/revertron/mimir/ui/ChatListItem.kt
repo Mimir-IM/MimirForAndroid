@@ -62,7 +62,9 @@ sealed class ChatListItem {
         override val unreadCount: Int,
         override val unseenReactions: Int = 0,
         override val draft: StoredDraft? = null,
-        val readOnly: Boolean = false
+        val readOnly: Boolean = false,
+        /** Broadcast chat: memberCount is a subscriber total, not a roster size. */
+        val isChannel: Boolean = false
     ) : ChatListItem()
 
     /**

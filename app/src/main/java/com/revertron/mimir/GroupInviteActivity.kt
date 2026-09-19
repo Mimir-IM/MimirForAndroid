@@ -81,7 +81,13 @@ class GroupInviteActivity : BaseActivity() {
         val toolbar = findViewById<Toolbar>(R.id.toolbar)
         setSupportActionBar(toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        supportActionBar?.title = getString(R.string.group_invite)
+        // A channel invite is a different proposition from a group invite —
+        // you will be reading, not talking — so name it as one.
+        val isChannel = (getMimir().getPendingInvites()
+            .find { it.id == intent.getLongExtra("invite_id", 0) }?.flags ?: 0) and 0x01 != 0
+        supportActionBar?.title = getString(
+            if (isChannel) R.string.channel_join_title else R.string.group_invite
+        )
 
         // Get invite data from intent
         inviteId = intent.getLongExtra("invite_id", 0)

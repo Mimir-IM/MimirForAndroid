@@ -21,8 +21,13 @@
         android:title="@string/create_chat"
         android:icon="@drawable/ic_message_plus_outline"
         app:showAsAction="ifRoom" />
-    <item android:id="@+id/new_group_call"
+    <item android:id="@+id/create_channel"
         android:orderInCategory="5"
+        android:title="@string/create_channel"
+        android:icon="@drawable/ic_bullhorn_outline"
+        app:showAsAction="never" />
+    <item android:id="@+id/new_group_call"
+        android:orderInCategory="6"
         android:title="@string/new_group_call"
         app:showAsAction="never" />
     <item

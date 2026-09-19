@@ -215,6 +215,13 @@ class MainActivity : BaseActivity(), View.OnClickListener, View.OnLongClickListe
                 startActivity(intent, animFromRight.toBundle())
                 return true
             }
+            R.id.create_channel -> {
+                val intent = Intent(this, GroupChatEditActivity::class.java)
+                intent.putExtra(GroupChatEditActivity.EXTRA_MODE, GroupChatEditActivity.MODE_CREATE)
+                intent.putExtra(GroupChatEditActivity.EXTRA_CHANNEL, true)
+                startActivity(intent, animFromRight.toBundle())
+                return true
+            }
             R.id.new_group_call -> {
                 val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
                 val mediatorHex = sp.getString(com.revertron.mimir.ui.SettingsData.KEY_CALL_MEDIATOR_PUBKEY, null)
@@ -483,8 +490,14 @@ class MainActivity : BaseActivity(), View.OnClickListener, View.OnLongClickListe
         popup.inflate(R.menu.menu_context_group_chat)
         popup.setForceShowIcon(true)
 
-        // Visibility rules matching GroupChatActivity.onCreateOptionsMenu
-        if (groupChat.readOnly) {
+        // Visibility rules matching GroupChatActivity.onCreateOptionsMenu.
+        // A channel subscriber is read-only by design rather than by demotion,
+        // so they get "unsubscribe" (which drops their row on the mediator)
+        // instead of the local-only delete offered to ex-members of a group.
+        if (groupChat.isChannel && !groupChat.isOwner) {
+            popup.menu.findItem(R.id.delete_group)?.isVisible = false
+            popup.menu.findItem(R.id.leave_group)?.title = getString(R.string.leave_channel)
+        } else if (groupChat.readOnly) {
             popup.menu.findItem(R.id.mute_group)?.isVisible = false
             popup.menu.findItem(R.id.leave_group)?.isVisible = false
             popup.menu.findItem(R.id.delete_group)?.isVisible = true
@@ -580,7 +593,7 @@ class MainActivity : BaseActivity(), View.OnClickListener, View.OnLongClickListe
     private fun showLeaveGroupConfirmDialog(groupChat: ChatListItem.GroupChatItem) {
         val wrapper = ContextThemeWrapper(this, R.style.MimirDialog)
         AlertDialog.Builder(wrapper)
-            .setTitle(R.string.leave_group)
+            .setTitle(if (groupChat.isChannel) R.string.leave_channel else R.string.leave_group)
             .setMessage(R.string.confirm_leave_group)
             .setPositiveButton(R.string.leave) { _, _ ->
                 val intent = Intent(this, ConnectionService::class.java)
@@ -678,6 +691,7 @@ class MainActivity : BaseActivity(), View.OnClickListener, View.OnLongClickListe
         // Convert group chats to ChatListItems
         chatItems.addAll(groupChats.map { groupChat ->
             val avatarDrawable = loadRoundedAvatar(this, groupChat.avatar.ifEmpty { null }, 48, 6)
+                ?: if (groupChat.isChannel) ContextCompat.getDrawable(this, R.drawable.ic_bullhorn_outline) else null
             val isOwner = myPubKey.contentEquals(groupChat.ownerPubkey)
 
             val lastMessage = storage.getLastGroupMessage(groupChat.chatId)
@@ -696,7 +710,8 @@ class MainActivity : BaseActivity(), View.OnClickListener, View.OnLongClickListe
                 name = groupChat.name,
                 description = groupChat.description,
                 mediatorAddress = groupChat.mediatorPubkey,
-                memberCount = storage.getMemberCount(groupChat.chatId),
+                memberCount = if (groupChat.isChannel) groupChat.subscriberCount
+                              else storage.getMemberCount(groupChat.chatId),
                 isOwner = isOwner,
                 avatar = avatarDrawable,
                 lastMessageText = lastMessageText,
@@ -704,7 +719,8 @@ class MainActivity : BaseActivity(), View.OnClickListener, View.OnLongClickListe
                 unreadCount = groupChat.unreadCount,
                 unseenReactions = storage.getGroupUnseenReactionsCount(groupChat.chatId).toInt(),
                 draft = draft,
-                readOnly = groupChat.readOnly
+                readOnly = groupChat.readOnly,
+                isChannel = groupChat.isChannel
             )
         })
 
