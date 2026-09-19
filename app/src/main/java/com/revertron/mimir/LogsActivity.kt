@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.view.ContextThemeWrapper
 import android.view.Menu
 import android.view.MenuItem
-import android.widget.Toast
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.FileProvider
 import androidx.recyclerview.widget.DividerItemDecoration
@@ -62,7 +61,7 @@ class LogActivity : BaseActivity() {
                 showExportDialog()
             }
             else -> {
-                Toast.makeText(this, getString(R.string.not_yet_implemented), Toast.LENGTH_SHORT).show()
+                showShortSnackbar(R.string.not_yet_implemented)
             }
         }
 
@@ -96,7 +95,7 @@ class LogActivity : BaseActivity() {
     }
 
     private fun exportLogsAsZip(minutes: Long) {
-        Toast.makeText(this, R.string.exporting_logs, Toast.LENGTH_SHORT).show()
+        showShortSnackbar(R.string.exporting_logs)
 
         Thread {
             try {
@@ -105,7 +104,7 @@ class LogActivity : BaseActivity() {
 
                 if (logLines.isEmpty()) {
                     runOnUiThread {
-                        Toast.makeText(this, R.string.no_logs_to_share, Toast.LENGTH_SHORT).show()
+                        showShortSnackbar(R.string.no_logs_to_share)
                     }
                     return@Thread
                 }
@@ -138,7 +137,7 @@ class LogActivity : BaseActivity() {
             } catch (e: Exception) {
                 runOnUiThread {
                     val message = getString(R.string.error_exporting_logs, e.message ?: "Unknown error")
-                    Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                    showSnackbar(message)
                 }
                 e.printStackTrace()
             }
@@ -204,10 +203,10 @@ class LogActivity : BaseActivity() {
             val chooser = Intent.createChooser(shareIntent, getString(R.string.export_logs))
             startActivity(chooser)
 
-            Toast.makeText(this, R.string.logs_exported, Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.logs_exported)
         } catch (e: Exception) {
             val message = getString(R.string.error_exporting_logs, e.message ?: "Unknown error")
-            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+            showSnackbar(message)
             e.printStackTrace()
         }
     }

@@ -22,7 +22,6 @@ import android.os.PowerManager
 import android.util.Log
 import android.view.View
 import android.view.WindowManager
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.AppCompatImageButton
 import androidx.appcompat.widget.AppCompatImageView
@@ -251,7 +250,7 @@ class CallActivity: BaseActivity() {
         Log.i(TAG, "onNewIntent intent=$intent")
         val pubkey = intent.getByteArrayExtra("pubkey")
         if (pubkey != null && !pubkey.contentEquals(contact.pubkey)) {
-            Toast.makeText(this, R.string.call_already_ongoing, Toast.LENGTH_LONG).show()
+            showSnackbar(R.string.call_already_ongoing)
         }
         super.onNewIntent(intent, caller)
     }
@@ -433,7 +432,7 @@ class CallActivity: BaseActivity() {
     private val requestPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
             if (!isGranted) {
-                Toast.makeText(this, R.string.toast_no_permission, Toast.LENGTH_LONG).show()
+                showSnackbar(R.string.toast_no_permission)
             }
         }
 }

@@ -22,7 +22,6 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.widget.AppCompatImageButton
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -96,7 +95,7 @@ class GroupCallActivity : BaseActivity() {
                 }
                 ConnectionService.ACTION_GROUP_CALL_ERROR -> {
                     val msg = intent.getStringExtra("message") ?: ""
-                    Toast.makeText(this@GroupCallActivity, msg, Toast.LENGTH_LONG).show()
+                    showToastBeforeFinish(msg)
                     finish()
                 }
                 ConnectionService.ACTION_GROUP_CALL_DISCONNECTED -> {
@@ -204,7 +203,7 @@ class GroupCallActivity : BaseActivity() {
             } catch (e: Exception) {
                 Log.e(TAG, "join/create failed", e)
                 runOnUiThread {
-                    Toast.makeText(this@GroupCallActivity, e.message ?: "Call error", Toast.LENGTH_LONG).show()
+                    showSnackbar(e.message ?: getString(R.string.call_error))
                     joinOrCreateButton.isEnabled = true
                 }
             }
@@ -217,7 +216,7 @@ class GroupCallActivity : BaseActivity() {
             if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
                 onJoinOrCreate()
             } else {
-                Toast.makeText(this, R.string.group_call_mic_permission_denied, Toast.LENGTH_LONG).show()
+                showToastBeforeFinish(R.string.group_call_mic_permission_denied)
                 finish()
             }
         }
@@ -271,7 +270,7 @@ class GroupCallActivity : BaseActivity() {
         val link = inviteLink ?: return
         val cm = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
         cm.setPrimaryClip(ClipData.newPlainText(getString(R.string.group_call_invite_link), link))
-        Toast.makeText(this, R.string.group_call_link_copied, Toast.LENGTH_SHORT).show()
+        showShortSnackbar(R.string.group_call_link_copied)
     }
 
     private fun openInviteUsers() {

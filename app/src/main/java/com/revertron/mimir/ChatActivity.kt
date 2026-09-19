@@ -14,7 +14,6 @@ import android.view.ContextThemeWrapper
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.AppCompatEditText
 import androidx.appcompat.widget.AppCompatImageView
@@ -491,7 +490,7 @@ class ChatActivity : BaseChatActivity() {
             }
             else -> {
                 if (item.itemId != android.R.id.home) {
-                    Toast.makeText(this, getString(R.string.not_yet_implemented), Toast.LENGTH_SHORT).show()
+                    showShortSnackbar(R.string.not_yet_implemented)
                 }
             }
         }
@@ -514,7 +513,7 @@ class ChatActivity : BaseChatActivity() {
                 showRemoveContactConfirmDialog()
             }
             else -> {
-                Toast.makeText(this, getString(R.string.not_yet_implemented), Toast.LENGTH_SHORT).show()
+                showShortSnackbar(R.string.not_yet_implemented)
             }
         }
         return true
@@ -529,7 +528,7 @@ class ChatActivity : BaseChatActivity() {
         } else {
             getString(R.string.unmute) + ": " + contact.name
         }
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        showShortSnackbar(message)
         invalidateOptionsMenu()
     }
 
@@ -632,20 +631,12 @@ class ChatActivity : BaseChatActivity() {
 
                 runOnUiThread {
                     adapter.clearAllMessages()
-                    Toast.makeText(
-                        this,
-                        getString(R.string.history_cleared),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    showShortSnackbar(R.string.history_cleared)
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Error clearing history", e)
                 runOnUiThread {
-                    Toast.makeText(
-                        this,
-                        getString(R.string.error_clearing_history),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    showShortSnackbar(R.string.error_clearing_history)
                 }
             }
         }.start()
@@ -730,7 +721,7 @@ class ChatActivity : BaseChatActivity() {
                                 attachmentPanel.visibility = android.view.View.VISIBLE
                             } else {
                                 Log.e(TAG, "Forwarded file not found: $filename")
-                                Toast.makeText(this, "Media file not found", Toast.LENGTH_SHORT).show()
+                                showShortSnackbar(R.string.media_file_not_found)
                             }
                         }
                     } catch (e: Exception) {
@@ -765,7 +756,7 @@ class ChatActivity : BaseChatActivity() {
                                 attachmentPanel.visibility = android.view.View.VISIBLE
                             } else {
                                 Log.e(TAG, "Forwarded file not found: $filename")
-                                Toast.makeText(this, "Media file not found", Toast.LENGTH_SHORT).show()
+                                showShortSnackbar(R.string.media_file_not_found)
                             }
                         }
                     } catch (e: Exception) {

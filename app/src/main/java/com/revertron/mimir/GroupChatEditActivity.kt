@@ -17,7 +17,6 @@ import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.FrameLayout
 import android.widget.Spinner
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.AppCompatButton
 import androidx.appcompat.widget.AppCompatEditText
@@ -106,7 +105,7 @@ class GroupChatEditActivity : BaseActivity() {
                     val mediatorAddress = intent.getByteArrayExtra("mediator_address")
 
                     showProgress(false)
-                    Toast.makeText(this@GroupChatEditActivity, R.string.chat_created_successfully, Toast.LENGTH_SHORT).show()
+                    showShortSnackbar(R.string.chat_created_successfully)
 
                     // Open the new group chat
                     val chatIntent = Intent(this@GroupChatEditActivity, GroupChatActivity::class.java)
@@ -122,7 +121,7 @@ class GroupChatEditActivity : BaseActivity() {
                     val intentChatId = intent.getLongExtra("chat_id", 0)
                     if (intentChatId == chatId) {
                         showProgress(false)
-                        Toast.makeText(this@GroupChatEditActivity, R.string.chat_info_updated, Toast.LENGTH_SHORT).show()
+                        showShortSnackbar(R.string.chat_info_updated)
                         setResult(RESULT_OK)
                         finish()
                     }
@@ -134,11 +133,11 @@ class GroupChatEditActivity : BaseActivity() {
                     if (operation == "create_chat") {
                         showProgress(false)
                         val message = error ?: getString(R.string.failed_to_create_chat)
-                        Toast.makeText(this@GroupChatEditActivity, message, Toast.LENGTH_LONG).show()
+                        showSnackbar(message)
                     } else if (operation == "update_chat_info") {
                         showProgress(false)
                         val message = error ?: getString(R.string.failed_to_update_chat_info)
-                        Toast.makeText(this@GroupChatEditActivity, message, Toast.LENGTH_LONG).show()
+                        showSnackbar(message)
                     }
                 }
             }
@@ -311,14 +310,14 @@ class GroupChatEditActivity : BaseActivity() {
             val bitmap = loadSquareAvatar(this.applicationContext, uri, 256)
 
             if (bitmap == null) {
-                Toast.makeText(this, R.string.error_loading_image, Toast.LENGTH_SHORT).show()
+                showShortSnackbar(R.string.error_loading_image)
                 return
             }
 
             val compressed = compressBitmap(bitmap, MAX_AVATAR_SIZE)
 
             if (compressed.size > MAX_AVATAR_SIZE) {
-                Toast.makeText(this, R.string.avatar_too_large, Toast.LENGTH_SHORT).show()
+                showShortSnackbar(R.string.avatar_too_large)
                 return
             }
 
@@ -333,7 +332,7 @@ class GroupChatEditActivity : BaseActivity() {
 
         } catch (e: Exception) {
             Log.e(TAG, "Error loading avatar", e)
-            Toast.makeText(this, R.string.error_loading_image, Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.error_loading_image)
         }
     }
 
@@ -357,20 +356,20 @@ class GroupChatEditActivity : BaseActivity() {
 
         // Validate name
         if (name.isEmpty()) {
-            Toast.makeText(this, R.string.group_name_required, Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.group_name_required)
             nameEdit.requestFocus()
             return
         }
 
         if (name.length > MAX_NAME_LENGTH) {
-            Toast.makeText(this, R.string.group_name_too_long, Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.group_name_too_long)
             nameEdit.requestFocus()
             return
         }
 
         // Validate description
         if (description.length > MAX_DESCRIPTION_LENGTH) {
-            Toast.makeText(this, R.string.group_description_too_long, Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.group_description_too_long)
             descriptionEdit.requestFocus()
             return
         }
@@ -385,20 +384,20 @@ class GroupChatEditActivity : BaseActivity() {
 
         // Validate name
         if (name.isEmpty()) {
-            Toast.makeText(this, R.string.group_name_required, Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.group_name_required)
             nameEdit.requestFocus()
             return
         }
 
         if (name.length > MAX_NAME_LENGTH) {
-            Toast.makeText(this, R.string.group_name_too_long, Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.group_name_too_long)
             nameEdit.requestFocus()
             return
         }
 
         // Validate description
         if (description.length > MAX_DESCRIPTION_LENGTH) {
-            Toast.makeText(this, R.string.group_description_too_long, Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.group_description_too_long)
             descriptionEdit.requestFocus()
             return
         }
@@ -408,7 +407,7 @@ class GroupChatEditActivity : BaseActivity() {
         val descriptionChanged = description != originalDescription
 
         if (!nameChanged && !descriptionChanged && !avatarChanged) {
-            Toast.makeText(this, R.string.no_changes_made, Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.no_changes_made)
             return
         }
 

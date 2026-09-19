@@ -6,7 +6,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
-import android.widget.Toast
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.appcompat.widget.Toolbar
@@ -82,7 +81,7 @@ class ContactActivity: BaseActivity() {
             getMimir().setContactMuted(contactId, !isMuted)
             updateMuteButton(contactId)
             val message = if (!isMuted) getString(R.string.mute) else getString(R.string.unmute)
-            Toast.makeText(this, "$message: $name", Toast.LENGTH_SHORT).show()
+            showShortSnackbar("$message: $name")
         }
 
         // Block button
@@ -99,7 +98,7 @@ class ContactActivity: BaseActivity() {
             }
             updateBlockButton()
             val template = if (wasBlocked) R.string.contact_unblocked_toast else R.string.contact_blocked_toast
-            Toast.makeText(this, getString(template, name), Toast.LENGTH_SHORT).show()
+            showShortSnackbar(getString(template, name))
         }
 
         // Copy public key button
@@ -107,7 +106,7 @@ class ContactActivity: BaseActivity() {
             val clipboard: ClipboardManager = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
             val clip = ClipData.newPlainText("mimir public key", public)
             clipboard.setPrimaryClip(clip)
-            Toast.makeText(this@ContactActivity, R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.copied_to_clipboard)
         }
 
         // Copy public key section (entire section clickable)
@@ -115,7 +114,7 @@ class ContactActivity: BaseActivity() {
             val clipboard: ClipboardManager = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
             val clip = ClipData.newPlainText("mimir public key", public)
             clipboard.setPrimaryClip(clip)
-            Toast.makeText(this@ContactActivity, R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.copied_to_clipboard)
         }
 
         // Copy contact link section (entire section clickable)
@@ -123,7 +122,7 @@ class ContactActivity: BaseActivity() {
             val clipboard: ClipboardManager = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
             val clip = ClipData.newPlainText("mimir link", link)
             clipboard.setPrimaryClip(clip)
-            Toast.makeText(this@ContactActivity, R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.copied_to_clipboard)
         }
 
         // Copy contact link section (entire section clickable)
@@ -131,7 +130,7 @@ class ContactActivity: BaseActivity() {
             val clipboard: ClipboardManager = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
             val clip = ClipData.newPlainText("mimir link", link2)
             clipboard.setPrimaryClip(clip)
-            Toast.makeText(this@ContactActivity, R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.copied_to_clipboard)
         }
 
         // QR code button
@@ -148,7 +147,7 @@ class ContactActivity: BaseActivity() {
                 return true
             }
             else -> {
-                Toast.makeText(this, getString(R.string.not_yet_implemented), Toast.LENGTH_SHORT).show()
+                showShortSnackbar(R.string.not_yet_implemented)
             }
         }
 

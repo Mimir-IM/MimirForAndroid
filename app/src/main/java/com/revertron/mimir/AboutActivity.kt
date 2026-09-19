@@ -5,7 +5,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
-import android.widget.Toast
 import androidx.appcompat.widget.AppCompatButton
 import androidx.appcompat.widget.AppCompatImageButton
 import androidx.appcompat.widget.AppCompatTextView
@@ -60,7 +59,7 @@ class AboutActivity : BaseActivity() {
                 startActivity(intent, animFromRight.toBundle())
             }
             else -> {
-                Toast.makeText(this, getString(R.string.not_yet_implemented), Toast.LENGTH_SHORT).show()
+                showShortSnackbar(R.string.not_yet_implemented)
             }
         }
 

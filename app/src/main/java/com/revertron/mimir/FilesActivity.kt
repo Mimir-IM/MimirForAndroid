@@ -8,7 +8,6 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.FileProvider
 import androidx.recyclerview.widget.DividerItemDecoration
@@ -228,7 +227,7 @@ class FilesActivity : BaseActivity(), FilesAdapter.Listener {
     private fun openFile(item: FileItem) {
         val file = File(File(filesDir, "files"), item.storageName)
         if (!file.exists()) {
-            Toast.makeText(this, R.string.file_not_found_in_storage, Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.file_not_found_in_storage)
             return
         }
         val mimeType = getMimeTypeFromFilename(item.originalName)
@@ -245,10 +244,10 @@ class FilesActivity : BaseActivity(), FilesAdapter.Listener {
             try {
                 startActivity(chooserIntent)
             } catch (e: android.content.ActivityNotFoundException) {
-                Toast.makeText(this, getString(R.string.no_app_found_to_open, file.name), Toast.LENGTH_SHORT).show()
+                showShortSnackbar(getString(R.string.no_app_found_to_open, file.name))
             }
         } catch (e: Exception) {
-            Toast.makeText(this, "Cannot open file: ${e.message}", Toast.LENGTH_SHORT).show()
+            showShortSnackbar(getString(R.string.cannot_open_file, e.message))
         }
     }
 

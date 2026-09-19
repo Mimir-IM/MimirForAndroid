@@ -39,7 +39,6 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.google.android.material.progressindicator.CircularProgressIndicator
-import android.widget.Toast
 import java.util.regex.Pattern
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.appcompat.widget.AppCompatTextView
@@ -52,6 +51,7 @@ import com.revertron.mimir.MSG_TYPE_VIDEO_MESSAGE
 import com.revertron.mimir.R
 import com.revertron.mimir.isUnsupportedMessageType
 import com.revertron.mimir.getAvatarColor
+import com.revertron.mimir.showShortSnackbar
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
@@ -379,8 +379,8 @@ class MessageAdapter(
             try {
                 context.startActivity(intent)
             } catch (_: android.content.ActivityNotFoundException) {
-                // No app can handle this scheme, show a toast
-                Toast.makeText(context, context.getString(R.string.no_app_found_to_open, url), Toast.LENGTH_SHORT).show()
+                // No app can handle this scheme, tell the user
+                context.showShortSnackbar(context.getString(R.string.no_app_found_to_open, url))
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 val clip = ClipData.newPlainText("Url", url)
                 clipboard.setPrimaryClip(clip)
@@ -388,7 +388,7 @@ class MessageAdapter(
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error opening custom URL: $url", e)
-            Toast.makeText(context, "Cannot open URL: ${e.message}", Toast.LENGTH_SHORT).show()
+            context.showShortSnackbar(context.getString(R.string.cannot_open_url, e.message))
         }
     }
 
@@ -1500,11 +1500,11 @@ class MessageAdapter(
             try {
                 context.startActivity(chooserIntent)
             } catch (e: android.content.ActivityNotFoundException) {
-                Toast.makeText(context, "No app found to open this file", Toast.LENGTH_SHORT).show()
+                context.showShortSnackbar(R.string.no_app_found_to_open_file)
             }
         } catch (e: Exception) {
             Log.e("MessageAdapter", "Error opening file", e)
-            Toast.makeText(context, "Cannot open file: ${e.message}", Toast.LENGTH_SHORT).show()
+            context.showShortSnackbar(context.getString(R.string.cannot_open_file, e.message))
         }
     }
 }

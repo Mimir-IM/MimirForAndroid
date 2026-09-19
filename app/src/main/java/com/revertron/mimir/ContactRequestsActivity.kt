@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
-import android.widget.Toast
 import androidx.appcompat.widget.Toolbar
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -51,7 +50,7 @@ class ContactRequestsActivity : BaseActivity(), ContactRequestsAdapter.Listener 
             putExtra("accepted", true)
         })
 
-        Toast.makeText(this, R.string.contact_request_accepted, Toast.LENGTH_SHORT).show()
+        showShortSnackbar(R.string.contact_request_accepted)
         refreshRequests()
     }
 
@@ -66,7 +65,7 @@ class ContactRequestsActivity : BaseActivity(), ContactRequestsAdapter.Listener 
             putExtra("accepted", false)
         })
 
-        Toast.makeText(this, R.string.contact_request_declined, Toast.LENGTH_SHORT).show()
+        showShortSnackbar(R.string.contact_request_declined)
         refreshRequests()
     }
 

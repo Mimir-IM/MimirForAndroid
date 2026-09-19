@@ -30,7 +30,6 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.AppCompatEditText
 import androidx.appcompat.widget.AppCompatImageButton
@@ -148,6 +147,9 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
     protected var attachment: StagedAttachment? = null
     protected var currentPhotoUri: Uri? = null
 
+    /** The composer is pinned to the bottom, so snackbars go above it. */
+    override val snackbarAnchorView: View? get() = findViewById(R.id.tools)
+
     // UI Components - Message List
     protected lateinit var adapter: MessageAdapter
     protected lateinit var recyclerView: RecyclerView
@@ -192,14 +194,14 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
             if (isGranted) {
                 takePhoto()
             } else {
-                Toast.makeText(this, "Camera permission is required to take photos", Toast.LENGTH_SHORT).show()
+                showShortSnackbar(R.string.camera_permission_required)
             }
         }
 
     private val micPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) startVoiceRecording()
-            else Toast.makeText(this, "Microphone permission required", Toast.LENGTH_SHORT).show()
+            else showShortSnackbar(R.string.microphone_permission_required)
         }
 
     // Video messages need both CAMERA and RECORD_AUDIO. We don't auto-start on
@@ -209,7 +211,7 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
             val granted = result[Manifest.permission.CAMERA] == true &&
                     result[Manifest.permission.RECORD_AUDIO] == true
             if (!granted) {
-                Toast.makeText(this, R.string.video_permissions_required, Toast.LENGTH_SHORT).show()
+                showShortSnackbar(R.string.video_permissions_required)
             }
         }
 
@@ -875,7 +877,7 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
             intent.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, currentPhotoUri)
             startActivityForResult(intent, TAKE_PHOTO_REQUEST_CODE)
         } ?: run {
-            Toast.makeText(this, "Error creating photo file", Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.error_creating_photo_file)
         }
     }
 
@@ -901,7 +903,7 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
     protected fun getImageFromUri(uri: Uri) {
         val fileSize = uri.length(this)
         if (fileSize > PICTURE_MAX_SIZE) {
-            Toast.makeText(this, getString(R.string.too_big_picture_resizing), Toast.LENGTH_LONG).show()
+            showSnackbar(R.string.too_big_picture_resizing)
         }
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
         val resize = prefs.getInt(KEY_IMAGES_FORMAT, 0)
@@ -943,7 +945,7 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
         // Check file size against chat-specific limit before preparing
         val rawSize = uri.length(this)
         if (rawSize > getMaxFileSize()) {
-            Toast.makeText(this, getString(getFileTooLargeMessageResId()), Toast.LENGTH_LONG).show()
+            showSnackbar(getFileTooLargeMessageResId())
             return
         }
 
@@ -1300,7 +1302,7 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
         val clipboard: ClipboardManager = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
         val clip = ClipData.newPlainText("Mimir message", textview.text)
         clipboard.setPrimaryClip(clip)
-        Toast.makeText(applicationContext, R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
+        showShortSnackbar(R.string.copied_to_clipboard)
         return true
     }
 
@@ -1326,13 +1328,13 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
         val message = getMessageFromStorage(messageId)
 
         if (message == null) {
-            Toast.makeText(this, "Message not found", Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.message_not_found)
             return false
         }
 
         // Filter out system messages
         if (message.type == 1000) {
-            Toast.makeText(this, "Cannot forward system messages", Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.cannot_forward_system_messages)
             return false
         }
 
@@ -1361,18 +1363,18 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
 
         val message = getMessageFromStorage(id)
         if (message == null) {
-            Toast.makeText(this, "Message not found", Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.message_not_found)
             return false
         }
 
         // Only save image (type 1), file (type 3) or video-message attachments
         if (message.type != 1 && message.type != 3 && message.type != MSG_TYPE_VIDEO_MESSAGE) {
-            Toast.makeText(this, "This message has no file to save", Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.message_has_no_file)
             return false
         }
 
         if (message.data == null) {
-            Toast.makeText(this, "No file data available", Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.no_file_data_available)
             return false
         }
 
@@ -1386,7 +1388,7 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
             val sourceFile = File(filesDir, fileName)
 
             if (!sourceFile.exists()) {
-                Toast.makeText(this, getString(R.string.file_not_found_in_storage), Toast.LENGTH_SHORT).show()
+                showShortSnackbar(R.string.file_not_found_in_storage)
                 return false
             }
 
@@ -1395,7 +1397,7 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
             return true
         } catch (e: Exception) {
             Log.e(TAG, "Error saving file", e)
-            Toast.makeText(this, "Error saving file: ${e.message}", Toast.LENGTH_LONG).show()
+            showSnackbar(getString(R.string.error_saving_file, e.message))
             return false
         }
     }
@@ -1404,7 +1406,7 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
         val tag = view.tag as? MessageTag ?: return false
         val message = getMessageFromStorage(tag.messageId)
         if (message == null) {
-            Toast.makeText(this, "Message not found", Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.message_not_found)
             return false
         }
 
@@ -1413,7 +1415,7 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
             return false
         }
         if (message.data == null) {
-            Toast.makeText(this, "No file data available", Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.no_file_data_available)
             return false
         }
 
@@ -1422,7 +1424,7 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
             val fileName = json.getString("name")
             val sourceFile = File(File(this.filesDir, "files"), fileName)
             if (!sourceFile.exists()) {
-                Toast.makeText(this, getString(R.string.file_not_found_in_storage), Toast.LENGTH_SHORT).show()
+                showShortSnackbar(R.string.file_not_found_in_storage)
                 return false
             }
 
@@ -1440,11 +1442,11 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
             startActivity(Intent.createChooser(share, getString(R.string.share)))
             return true
         } catch (e: ActivityNotFoundException) {
-            Toast.makeText(this, R.string.activity_not_found, Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.activity_not_found)
             return false
         } catch (e: Exception) {
             Log.e(TAG, "Error sharing file", e)
-            Toast.makeText(this, "Error sharing file: ${e.message}", Toast.LENGTH_LONG).show()
+            showSnackbar(getString(R.string.error_sharing_file, e.message))
             return false
         }
     }
@@ -1455,7 +1457,7 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
 
         val message = getMessageFromStorage(id)
         if (message == null) {
-            Toast.makeText(this, "Message not found", Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.message_not_found)
             return false
         }
 
@@ -1464,7 +1466,7 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
         }
 
         if (message.data == null) {
-            Toast.makeText(this, "No file data available", Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.no_file_data_available)
             return false
         }
 
@@ -1476,7 +1478,7 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
             val sourceFile = File(filesDir, fileName)
 
             if (!sourceFile.exists()) {
-                Toast.makeText(this, getString(R.string.file_not_found_in_storage), Toast.LENGTH_SHORT).show()
+                showShortSnackbar(R.string.file_not_found_in_storage)
                 return false
             }
 
@@ -1493,9 +1495,9 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
                     if (cacheFile.exists()) {
                         cacheFile.delete()
                     }
-                    Toast.makeText(this, getString(R.string.file_deleted), Toast.LENGTH_SHORT).show()
+                    showShortSnackbar(R.string.file_deleted)
                 } else {
-                    Toast.makeText(this, "Failed to delete file", Toast.LENGTH_SHORT).show()
+                    showShortSnackbar(R.string.failed_to_delete_file)
                 }
             }
             builder.setNegativeButton(getString(R.string.cancel)) { dialog, _ ->
@@ -1505,7 +1507,7 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
             return true
         } catch (e: Exception) {
             Log.e(TAG, "Error deleting file", e)
-            Toast.makeText(this, "Error deleting file: ${e.message}", Toast.LENGTH_LONG).show()
+            showSnackbar(getString(R.string.error_deleting_file, e.message))
             return false
         }
     }
@@ -1587,7 +1589,7 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
             intent.putExtra("name", getString(R.string.saved_messages))
             intent.putExtra("savedMessages", true)
             startActivity(intent, animFromRight.toBundle())
-        }.show()
+        }.setAnchorView(snackbarAnchorView).show()
     }
 
     private fun openContactChatWithForward(data: Intent) {
@@ -1765,7 +1767,7 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
             recordingHandler.postDelayed({ stopVoiceRecording() }, 60000L)
         } catch (e: Exception) {
             Log.e(TAG, "Failed to start voice recording", e)
-            Toast.makeText(this, "Failed to start recording", Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.failed_to_start_recording)
             mediaRecorder?.release()
             mediaRecorder = null
             voiceRecordFile?.delete()
@@ -1790,7 +1792,7 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
             mediaRecorder = null
             voiceRecordFile?.delete()
             voiceRecordFile = null
-            Toast.makeText(this, "Recording too short", Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.recording_too_short)
             return
         }
         mediaRecorder?.release()
@@ -1801,7 +1803,7 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
         if (duration < 1000 || !file.exists() || file.length() == 0L) {
             file.delete()
             voiceRecordFile = null
-            Toast.makeText(this, "Recording too short", Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.recording_too_short)
             return
         }
 
@@ -1861,7 +1863,7 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
             recordingHandler.postDelayed({ stopVideoRecording(false) }, VIDEO_MAX_DURATION_MS)
         }
         recorder.onError = {
-            Toast.makeText(this, "Failed to start camera", Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.failed_to_start_camera)
             recorder.release()
             videoRecorder = null
             isVideoRecording = false
@@ -1919,7 +1921,7 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
         if (hasError || cancelled || tooShort || !file.exists() || file.length() == 0L) {
             file.delete()
             if (tooShort && !cancelled && !hasError) {
-                Toast.makeText(this, R.string.video_too_short, Toast.LENGTH_SHORT).show()
+                showShortSnackbar(R.string.video_too_short)
             }
             return
         }
@@ -1928,7 +1930,7 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
 
     @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
     private fun transcodeAndSendVideo(input: File) {
-        Toast.makeText(this, R.string.video_processing, Toast.LENGTH_SHORT).show()
+        showShortSnackbar(R.string.video_processing)
         // Find the leading black warm-up frames off the main thread, then start
         // the transcode (media3 requires the main thread) clipping them off.
         Thread {
@@ -1951,7 +1953,7 @@ abstract class BaseChatActivity : BaseActivity(), Toolbar.OnMenuItemClickListene
                         videoTranscoder = null
                         input.delete()
                         output.delete()
-                        Toast.makeText(this, "Failed to process video", Toast.LENGTH_SHORT).show()
+                        showShortSnackbar(R.string.failed_to_process_video)
                     }
                 )
             }

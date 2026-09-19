@@ -14,7 +14,6 @@ import android.view.MenuItem
 import android.view.View
 import android.widget.ProgressBar
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.Toolbar
 import androidx.recyclerview.widget.DividerItemDecoration
@@ -210,7 +209,7 @@ class BackupActivity : BaseActivity(), SettingsAdapter.Listener {
     private fun exportData(uri: Uri) {
         val outputStream = contentResolver.openOutputStream(uri)
         if (outputStream == null) {
-            Toast.makeText(this, R.string.backup_export_failed, Toast.LENGTH_LONG).show()
+            showSnackbar(R.string.backup_export_failed)
             return
         }
 
@@ -280,9 +279,9 @@ class BackupActivity : BaseActivity(), SettingsAdapter.Listener {
                 unlockOrientation()
 
                 if (success) {
-                    Toast.makeText(this, R.string.backup_export_success, Toast.LENGTH_LONG).show()
+                    showSnackbar(R.string.backup_export_success)
                 } else {
-                    Toast.makeText(this, getString(R.string.backup_export_failed_with_error, errorMessage), Toast.LENGTH_LONG).show()
+                    showSnackbar(getString(R.string.backup_export_failed_with_error, errorMessage))
                 }
             }
         }.start()
@@ -303,7 +302,7 @@ class BackupActivity : BaseActivity(), SettingsAdapter.Listener {
 
         } catch (e: Exception) {
             Log.e(TAG, "Error showing import dialog", e)
-            Toast.makeText(this, getString(R.string.backup_import_failed_with_error, e.message), Toast.LENGTH_LONG).show()
+            showSnackbar(getString(R.string.backup_import_failed_with_error, e.message))
         }
     }
 
@@ -442,7 +441,7 @@ class BackupActivity : BaseActivity(), SettingsAdapter.Listener {
                 unlockOrientation()
 
                 if (success) {
-                    Toast.makeText(this, R.string.backup_import_success, Toast.LENGTH_LONG).show()
+                    showSnackbar(R.string.backup_import_success)
 
                     // Restart the app after import
                     val wrapper = ContextThemeWrapper(this, R.style.MimirDialog)
@@ -465,9 +464,9 @@ class BackupActivity : BaseActivity(), SettingsAdapter.Listener {
                     builder.setCancelable(false)
                     builder.show()
                 } else if (isInvalidFile) {
-                    Toast.makeText(this, R.string.backup_import_invalid_file, Toast.LENGTH_LONG).show()
+                    showSnackbar(R.string.backup_import_invalid_file)
                 } else {
-                    Toast.makeText(this, getString(R.string.backup_import_failed_with_error, errorMessage), Toast.LENGTH_LONG).show()
+                    showSnackbar(getString(R.string.backup_import_failed_with_error, errorMessage))
                 }
             }
         }.start()

@@ -504,4 +504,31 @@
     <string name="mediator_connect">Connect</string>
     <string name="mediator_invitation_declined">Invitation dismissed</string>
     <string name="create_chat_on_mediator">Create on mediator:</string>
+
+    <!-- Outcome messages that used to be hardcoded in code -->
+    <string name="camera_permission_required">Camera permission is required to take photos</string>
+    <string name="microphone_permission_required">Microphone permission required</string>
+    <string name="error_creating_photo_file">Error creating photo file</string>
+    <string name="message_not_found">Message not found</string>
+    <string name="cannot_forward_system_messages">Cannot forward system messages</string>
+    <string name="message_has_no_file">This message has no file to save</string>
+    <string name="no_file_data_available">No file data available</string>
+    <string name="error_saving_file">Error saving file: %1$s</string>
+    <string name="error_sharing_file">Error sharing file: %1$s</string>
+    <string name="failed_to_delete_file">Failed to delete file</string>
+    <string name="error_deleting_file">Error deleting file: %1$s</string>
+    <string name="failed_to_start_recording">Failed to start recording</string>
+    <string name="recording_too_short">Recording too short</string>
+    <string name="failed_to_start_camera">Failed to start camera</string>
+    <string name="failed_to_process_video">Failed to process video</string>
+    <string name="media_file_not_found">Media file not found</string>
+    <string name="cannot_open_file">Cannot open file: %1$s</string>
+    <string name="cannot_open_url">Cannot open URL: %1$s</string>
+    <string name="no_app_found_to_open_file">No app found to open this file</string>
+    <string name="call_error">Call error</string>
+    <string name="error_with_reason">Error: %1$s</string>
+    <string name="download_complete">Download complete</string>
+    <string name="file_too_large_max">File is too large. Maximum size is 1024 MB.</string>
+    <string name="failed_to_create_file_in_downloads">Failed to create file in Downloads</string>
+    <string name="invite_sent_to">Invite sent to %1$s</string>
 </resources>

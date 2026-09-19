@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import android.widget.Toast
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.FileProvider
 import com.github.chrisbanes.photoview.PhotoView
@@ -90,7 +89,7 @@ class PictureActivity : BaseActivity() {
                 startActivity(Intent.createChooser(share, getString(R.string.share)))
             } catch (e: ActivityNotFoundException) {
                 e.printStackTrace()
-                Toast.makeText(this, R.string.activity_not_found, Toast.LENGTH_SHORT).show()
+                showShortSnackbar(R.string.activity_not_found)
             }
         }
     }
@@ -99,7 +98,7 @@ class PictureActivity : BaseActivity() {
         intent?.data?.let { uri ->
             val sourceFile = File(uri.path!!)
             if (!sourceFile.exists()) {
-                Toast.makeText(this, R.string.file_not_found_in_storage, Toast.LENGTH_SHORT).show()
+                showShortSnackbar(R.string.file_not_found_in_storage)
                 return
             }
             val mimeType = contentResolver.getType(uri) ?: "image/*"

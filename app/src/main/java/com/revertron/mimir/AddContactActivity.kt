@@ -3,7 +3,6 @@ package com.revertron.mimir
 import android.content.Intent
 import android.os.Bundle
 import android.view.MenuItem
-import android.widget.Toast
 import androidx.appcompat.widget.AppCompatEditText
 import androidx.appcompat.widget.Toolbar
 import com.google.android.material.button.MaterialButton
@@ -34,11 +33,11 @@ class AddContactActivity : BaseActivity() {
             val message = messageField.text.toString().trim()
 
             if (!validPublicKey(pubKeyString)) {
-                Toast.makeText(this, R.string.wrong_public_key, Toast.LENGTH_LONG).show()
+                showSnackbar(R.string.wrong_public_key)
                 return@setOnClickListener
             }
             if (name.isEmpty()) {
-                Toast.makeText(this, R.string.empty_name, Toast.LENGTH_LONG).show()
+                showSnackbar(R.string.empty_name)
                 return@setOnClickListener
             }
 
@@ -47,14 +46,14 @@ class AddContactActivity : BaseActivity() {
             // Check if it's our own key
             val myPubkey = getMimir().getAccount(1)?.pubkey ?: ByteArray(0)
             if (pubkey.contentEquals(myPubkey)) {
-                Toast.makeText(this, R.string.you_cant_add_yourself, Toast.LENGTH_LONG).show()
+                showSnackbar(R.string.you_cant_add_yourself)
                 return@setOnClickListener
             }
 
             // Check if contact already exists
             val existingId = getMimir().getContactId(pubkey)
             if (existingId > 0) {
-                Toast.makeText(this, R.string.contact_already_added, Toast.LENGTH_LONG).show()
+                showSnackbar(R.string.contact_already_added)
                 return@setOnClickListener
             }
 
@@ -68,7 +67,7 @@ class AddContactActivity : BaseActivity() {
             }
             startService(intent)
 
-            Toast.makeText(this, R.string.contact_added, Toast.LENGTH_SHORT).show()
+            showToastBeforeFinish(R.string.contact_added)
             finish()
         }
     }

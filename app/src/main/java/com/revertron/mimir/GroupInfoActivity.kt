@@ -14,7 +14,6 @@ import android.view.ContextThemeWrapper
 import android.view.MenuItem
 import android.view.View
 import android.widget.PopupMenu
-import android.widget.Toast
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.appcompat.widget.LinearLayoutCompat
@@ -69,7 +68,7 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
                         } else {
                             "User"
                         }
-                        Toast.makeText(this@GroupInfoActivity, getString(R.string.user_banned, memberName), Toast.LENGTH_SHORT).show()
+                        showShortSnackbar(getString(R.string.user_banned, memberName))
                         // Refresh member list
                         refreshMemberStatus()
                     }
@@ -94,7 +93,7 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
                             else -> getString(R.string.role_user)
                         }
 
-                        Toast.makeText(this@GroupInfoActivity, getString(R.string.role_changed, memberName, roleName), Toast.LENGTH_SHORT).show()
+                        showShortSnackbar(getString(R.string.role_changed, memberName, roleName))
                         // Refresh member list
                         refreshMemberStatus()
                     }
@@ -103,7 +102,7 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
                     val operation = intent.getStringExtra("operation")
                     val error = intent.getStringExtra("error")
                     if (operation == "ban_user" || operation == "change_role") {
-                        Toast.makeText(this@GroupInfoActivity, "Error: $error", Toast.LENGTH_LONG).show()
+                        showSnackbar(getString(R.string.error_with_reason, error))
                     }
                 }
                 "ACTION_MEMBERS_SYNCED" -> {
@@ -274,19 +273,19 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
             val clipboard: ClipboardManager = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
             val clip = ClipData.newPlainText("mimir group invite link", inviteLink)
             clipboard.setPrimaryClip(clip)
-            Toast.makeText(this, R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.copied_to_clipboard)
         }
 
         findViewById<AppCompatImageView>(R.id.qr_code_button).setOnClickListener {
             // TODO: Show QR code dialog
-            Toast.makeText(this, getString(R.string.not_yet_implemented), Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.not_yet_implemented)
         }
 
         findViewById<LinearLayoutCompat>(R.id.add_members_button).setOnClickListener {
             if ((myPermissions and (PERM_OWNER or PERM_ADMIN)) != 0) {
                 openContactSelector()
             } else {
-                Toast.makeText(this, getString(R.string.only_owner_can_manage_members), Toast.LENGTH_SHORT).show()
+                showShortSnackbar(R.string.only_owner_can_manage_members)
             }
         }
 
@@ -472,11 +471,7 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
         val pubkeyHex = Hex.toHexString(recipientPubkey).take(8)
         Log.i(TAG, "Sent invite request to ConnectionService for user $pubkeyHex")
 
-        Toast.makeText(
-            this,
-            "Invite sent to $recipientName",
-            Toast.LENGTH_SHORT
-        ).show()
+        showShortSnackbar(getString(R.string.invite_sent_to, recipientName))
     }
 
     override fun onResume() {
@@ -513,13 +508,13 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
 
         // Only show menu if current user is owner or admin
         if ((myPermissions and (PERM_OWNER or PERM_ADMIN)) == 0) {
-            Toast.makeText(this, getString(R.string.only_owner_can_manage_members), Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.only_owner_can_manage_members)
             return true
         }
 
         // Don't allow actions on the owner
         if ((member.permissions and PERM_OWNER) != 0) {
-            Toast.makeText(this, getString(R.string.cannot_perform_actions_on_owner), Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.cannot_perform_actions_on_owner)
             return true
         }
 
@@ -572,7 +567,7 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
                 startService(intent)
 
                 Log.i(TAG, "Sent ban user request to ConnectionService")
-                // Toast will be shown when broadcast is received
+                // Result message is shown when the broadcast is received
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
@@ -619,7 +614,7 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
                     startService(intent)
 
                     Log.i(TAG, "Sent change role request to ConnectionService: $newRole")
-                    // Toast will be shown when broadcast is received
+                    // Result message is shown when the broadcast is received
                 }
                 dialog.dismiss()
             }
@@ -666,7 +661,7 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
     private fun leaveGroup() {
         // Owners cannot leave — they must delete the group instead.
         if (isOwner) {
-            Toast.makeText(this, getString(R.string.owner_cannot_leave_group), Toast.LENGTH_LONG).show()
+            showSnackbar(R.string.owner_cannot_leave_group)
             return
         }
         confirmAndSendMediatorCommand(
@@ -698,7 +693,7 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
         } else {
             getString(R.string.unmute_group)
         }
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        showShortSnackbar(message)
 
         // Update the button UI
         updateMuteButton()

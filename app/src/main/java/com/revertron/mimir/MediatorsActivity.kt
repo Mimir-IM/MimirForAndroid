@@ -21,7 +21,6 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.snackbar.Snackbar
 import com.revertron.mimir.ui.MediatorAdapter
 import com.revertron.mimir.ui.MediatorRow
 import org.bouncycastle.util.encoders.Hex
@@ -270,19 +269,8 @@ class MediatorsActivity : BaseActivity() {
         return runCatching { Hex.decode(hex) }.getOrNull()?.takeIf { it.size == 32 }
     }
 
-    /**
-     * Report an outcome to the user.
-     *
-     * A Snackbar rather than a Toast because several of these strings — "this
-     * mediator still hosts N chats", "the key must be 64 hex characters" — are
-     * longer than the two lines a Toast renders, and were being cut off.
-     *
-     * TODO: the rest of the app still reports outcomes with Toasts; this wants
-     *  unifying on one mechanism app-wide rather than screen by screen.
-     */
+    /** Report an outcome to the user. See [showSnackbar]. */
     private fun snack(message: String?) {
-        Snackbar.make(
-            findViewById(android.R.id.content), message ?: return, Snackbar.LENGTH_LONG
-        ).show()
+        showSnackbar(message ?: return)
     }
 }

@@ -28,7 +28,6 @@ import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import android.widget.Toast
 import androidx.appcompat.widget.AppCompatEditText
 import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.Toolbar
@@ -220,7 +219,7 @@ class MainActivity : BaseActivity(), View.OnClickListener, View.OnLongClickListe
                 val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
                 val mediatorHex = sp.getString(com.revertron.mimir.ui.SettingsData.KEY_CALL_MEDIATOR_PUBKEY, null)
                 if (mediatorHex.isNullOrBlank()) {
-                    Toast.makeText(this, R.string.group_call_needs_mediator, Toast.LENGTH_LONG).show()
+                    showSnackbar(R.string.group_call_needs_mediator)
                 } else {
                     val intent = Intent(this, GroupCallActivity::class.java)
                         .putExtra(GroupCallActivity.EXTRA_MODE, GroupCallActivity.MODE_CREATE)
@@ -237,7 +236,7 @@ class MainActivity : BaseActivity(), View.OnClickListener, View.OnLongClickListe
                 startActivity(intent, animFromRight.toBundle())
             }
             else -> {
-                Toast.makeText(this, getString(R.string.not_yet_implemented), Toast.LENGTH_SHORT).show()
+                showShortSnackbar(R.string.not_yet_implemented)
             }
         }
 
@@ -463,7 +462,7 @@ class MainActivity : BaseActivity(), View.OnClickListener, View.OnLongClickListe
                     val clipboard: ClipboardManager = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
                     val clip = ClipData.newPlainText("Mimir contact ID", Hex.toHexString(contact.pubkey))
                     clipboard.setPrimaryClip(clip)
-                    Toast.makeText(applicationContext,R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
+                    showShortSnackbar(R.string.copied_to_clipboard)
                     true
                 }
                 R.id.remove_contact -> {
@@ -532,7 +531,7 @@ class MainActivity : BaseActivity(), View.OnClickListener, View.OnLongClickListe
         val newMuted = !currentlyMuted
         getMimir().setGroupChatMuted(groupChat.chatId, newMuted)
         val message = if (newMuted) getString(R.string.mute_group) else getString(R.string.unmute_group)
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        showShortSnackbar(message)
     }
 
     private fun showRemoveContactConfirmDialog(contact: Contact) {
@@ -567,7 +566,7 @@ class MainActivity : BaseActivity(), View.OnClickListener, View.OnLongClickListe
                         }
                         runOnUiThread {
                             refreshContacts()
-                            Toast.makeText(this, getString(R.string.history_cleared), Toast.LENGTH_SHORT).show()
+                            showShortSnackbar(R.string.history_cleared)
                         }
                     } catch (e: Exception) {
                         Log.e(TAG, "Error clearing group history", e)

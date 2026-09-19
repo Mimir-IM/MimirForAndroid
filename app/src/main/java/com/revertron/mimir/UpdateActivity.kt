@@ -12,7 +12,6 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.view.View
 import android.widget.ProgressBar
-import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.appcompat.widget.AppCompatButton
 import androidx.appcompat.widget.AppCompatTextView
@@ -45,7 +44,7 @@ class UpdateActivity: BaseActivity() {
                     progressBar.visibility = View.GONE
                     downloadButton.isEnabled = true
                     isServiceDownloading = false
-                    Toast.makeText(this@UpdateActivity, "Download complete", Toast.LENGTH_SHORT).show()
+                    showToastBeforeFinish(R.string.download_complete)
                     finish()
                 }
                 UpdateService.ACTION_DOWNLOAD_ERROR -> {
@@ -53,7 +52,7 @@ class UpdateActivity: BaseActivity() {
                     progressBar.visibility = View.GONE
                     downloadButton.isEnabled = true
                     isServiceDownloading = false
-                    Toast.makeText(this@UpdateActivity, error ?: "Download failed", Toast.LENGTH_LONG).show()
+                    showSnackbar(error ?: getString(R.string.download_failed))
                 }
             }
         }
@@ -81,7 +80,7 @@ class UpdateActivity: BaseActivity() {
             // Start UpdateService for background download
             isServiceDownloading = true
             UpdateService.startDownload(this, apkUrl, version ?: "Unknown")
-            Toast.makeText(this, R.string.downloading_update, Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.downloading_update)
         }
         downloadButton.setOnLongClickListener {
             openUrl(this@UpdateActivity, apkUrl)

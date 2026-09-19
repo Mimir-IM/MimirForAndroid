@@ -28,7 +28,6 @@ import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.webkit.MimeTypeMap
 import android.widget.ImageView
-import android.widget.Toast
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.core.graphics.drawable.RoundedBitmapDrawable
 import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
@@ -95,7 +94,7 @@ val KNOWN_MESSAGE_TYPES = setOf(0, 1, 2, 3, MSG_TYPE_VIDEO_MESSAGE, MSG_TYPE_REA
 /** True if [type] is a stored message type this client version cannot render. */
 fun isUnsupportedMessageType(type: Int): Boolean = type !in KNOWN_MESSAGE_TYPES
 
-const val UPDATE_SERVER = "https://update.mimir-app.net"
+const val UPDATE_SERVER = "https://update.mimir.im"
 const val IP_CACHE_DEFAULT_TTL = 900
 
 /**
@@ -154,14 +153,14 @@ fun checkUpdates(context: Context, forced: Boolean = false): Boolean {
             Log.i(TAG, "Found new version: $newestVersion")
             NotificationHelper.showUpdateAvailableNotification(context, newestCode, newestDesc!!, newestApkPath!!, !forced)
         } else if (forced) {
-            Toast.makeText(context, R.string.already_last_version, Toast.LENGTH_LONG).show()
+            context.showSnackbar(R.string.already_last_version)
         }
         return true
     } catch (e: Exception) {
         if (forced) {
             val message: String = e.localizedMessage ?: e.message!!
             val text = context.getString(R.string.error_checking_updates, message)
-            Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+            context.showSnackbar(text)
         }
         e.printStackTrace()
         return false
@@ -687,7 +686,7 @@ fun stageFileForSending(context: Context, uri: Uri): StagedAttachment? {
     val size = uri.length(context)
     if (size <= 0) return null
     if (size > MAX_FILE_SIZE) {
-        Toast.makeText(context, "File is too large. Maximum size is 1024 MB.", Toast.LENGTH_LONG).show()
+        context.showSnackbar(R.string.file_too_large_max)
         return null
     }
 
@@ -922,10 +921,10 @@ fun saveFileToDownloads(context: Context, sourceFile: File, targetName: String, 
                         inputStream.copyTo(outputStream)
                     }
                 }
-                Toast.makeText(context, context.getString(R.string.file_saved_to_downloads), Toast.LENGTH_SHORT).show()
+                context.showShortSnackbar(R.string.file_saved_to_downloads)
                 return true
             } else {
-                Toast.makeText(context, "Failed to create file in Downloads", Toast.LENGTH_SHORT).show()
+                context.showShortSnackbar(R.string.failed_to_create_file_in_downloads)
                 return false
             }
         } else {
@@ -942,12 +941,12 @@ fun saveFileToDownloads(context: Context, sourceFile: File, targetName: String, 
                     input.copyTo(output)
                 }
             }
-            Toast.makeText(context, context.getString(R.string.file_saved_to_downloads), Toast.LENGTH_SHORT).show()
+            context.showShortSnackbar(R.string.file_saved_to_downloads)
             return true
         }
     } catch (e: Exception) {
         Log.e(tag, "Error saving file to Downloads", e)
-        Toast.makeText(context, "Error saving file: ${e.message}", Toast.LENGTH_LONG).show()
+        context.showSnackbar(context.getString(R.string.error_saving_file, e.message))
         return false
     }
 }

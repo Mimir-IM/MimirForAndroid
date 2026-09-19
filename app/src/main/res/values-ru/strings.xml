@@ -443,4 +443,31 @@
     <string name="mediator_connect">Подключиться</string>
     <string name="mediator_invitation_declined">Приглашение отклонено</string>
     <string name="create_chat_on_mediator">Создать на медиаторе:</string>
+
+    <!-- Outcome messages that used to be hardcoded in code -->
+    <string name="camera_permission_required">Для съёмки нужно разрешение на камеру</string>
+    <string name="microphone_permission_required">Нужно разрешение на микрофон</string>
+    <string name="error_creating_photo_file">Не удалось создать файл снимка</string>
+    <string name="message_not_found">Сообщение не найдено</string>
+    <string name="cannot_forward_system_messages">Системные сообщения нельзя переслать</string>
+    <string name="message_has_no_file">В этом сообщении нет файла</string>
+    <string name="no_file_data_available">Данные файла недоступны</string>
+    <string name="error_saving_file">Ошибка сохранения файла: %1$s</string>
+    <string name="error_sharing_file">Не удалось поделиться файлом: %1$s</string>
+    <string name="failed_to_delete_file">Не удалось удалить файл</string>
+    <string name="error_deleting_file">Ошибка удаления файла: %1$s</string>
+    <string name="failed_to_start_recording">Не удалось начать запись</string>
+    <string name="recording_too_short">Запись слишком короткая</string>
+    <string name="failed_to_start_camera">Не удалось запустить камеру</string>
+    <string name="failed_to_process_video">Не удалось обработать видео</string>
+    <string name="media_file_not_found">Медиафайл не найден</string>
+    <string name="cannot_open_file">Не удалось открыть файл: %1$s</string>
+    <string name="cannot_open_url">Не удалось открыть ссылку: %1$s</string>
+    <string name="no_app_found_to_open_file">Нечем открыть этот файл</string>
+    <string name="call_error">Ошибка звонка</string>
+    <string name="error_with_reason">Ошибка: %1$s</string>
+    <string name="download_complete">Скачивание завершено</string>
+    <string name="file_too_large_max">Файл слишком большой. Максимальный размер 1024 МБ.</string>
+    <string name="failed_to_create_file_in_downloads">Не удалось создать файл в Загрузках</string>
+    <string name="invite_sent_to">Приглашение отправлено: %1$s</string>
 </resources>

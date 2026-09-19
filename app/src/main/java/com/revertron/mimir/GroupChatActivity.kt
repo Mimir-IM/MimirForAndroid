@@ -14,7 +14,6 @@ import android.view.ContextThemeWrapper
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import android.widget.Toast
 import androidx.appcompat.widget.AppCompatEditText
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.appcompat.widget.AppCompatTextView
@@ -122,7 +121,7 @@ class GroupChatActivity : BaseChatActivity() {
                             "delete" -> getString(R.string.failed_to_delete_group)
                             else -> error ?: getString(R.string.operation_failed)
                         }
-                        Toast.makeText(this@GroupChatActivity, message, Toast.LENGTH_LONG).show()
+                        showSnackbar(message)
                     }
                 }
                 "ACTION_GROUP_MESSAGE_RECEIVED" -> {
@@ -552,7 +551,7 @@ class GroupChatActivity : BaseChatActivity() {
                                 attachmentPanel.visibility = android.view.View.VISIBLE
                             } else {
                                 Log.e(TAG, "Forwarded file not found: $filename")
-                                Toast.makeText(this, "Media file not found", Toast.LENGTH_SHORT).show()
+                                showShortSnackbar(R.string.media_file_not_found)
                             }
                         }
                     } catch (e: Exception) {
@@ -649,7 +648,7 @@ class GroupChatActivity : BaseChatActivity() {
                 } else {
                     getString(R.string.unmute_group)
                 }
-                Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+                showShortSnackbar(message)
                 invalidateOptionsMenu()
                 true
             }
@@ -672,11 +671,7 @@ class GroupChatActivity : BaseChatActivity() {
     private fun leaveGroup() {
         // Check if user is the owner - owners cannot leave, they must delete the group instead
         if (groupChat.isOwner) {
-            Toast.makeText(
-                this,
-                getString(R.string.owner_cannot_leave_group),
-                Toast.LENGTH_LONG
-            ).show()
+            showSnackbar(R.string.owner_cannot_leave_group)
             return
         }
 
@@ -760,20 +755,12 @@ class GroupChatActivity : BaseChatActivity() {
 
                 runOnUiThread {
                     adapter.clearAllMessages()
-                    Toast.makeText(
-                        this,
-                        getString(R.string.history_cleared),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    showShortSnackbar(R.string.history_cleared)
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Error clearing group history", e)
                 runOnUiThread {
-                    Toast.makeText(
-                        this,
-                        getString(R.string.error_clearing_history),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    showShortSnackbar(R.string.error_clearing_history)
                 }
             }
         }.start()
@@ -885,11 +872,7 @@ class GroupChatActivity : BaseChatActivity() {
         val pubkeyHex = Hex.toHexString(recipientPubkey).take(8)
         Log.i(TAG, "Sent invite request to ConnectionService for user $pubkeyHex")
 
-        Toast.makeText(
-            this,
-            "Invite sent to $recipientName",
-            Toast.LENGTH_SHORT
-        ).show()
+        showShortSnackbar(getString(R.string.invite_sent_to, recipientName))
     }
 
     // Group Info
@@ -969,7 +952,7 @@ class GroupChatActivity : BaseChatActivity() {
             }
         } catch (e: Exception) {
             Log.e(TAG, "Failed to handle shared media: ${e.message}")
-            Toast.makeText(this, R.string.error_loading_file, Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.error_loading_file)
         }
     }
 

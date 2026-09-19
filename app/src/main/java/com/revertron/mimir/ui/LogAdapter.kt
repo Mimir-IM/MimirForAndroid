@@ -6,9 +6,9 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.TextView
-import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import com.revertron.mimir.R
+import com.revertron.mimir.showShortSnackbar
 
 class LogAdapter(private val logs: List<String>): RecyclerView.Adapter<LogAdapter.LogViewHolder>() {
 
@@ -29,7 +29,7 @@ class LogAdapter(private val logs: List<String>): RecyclerView.Adapter<LogAdapte
             val clip = ClipData.newPlainText("Log line", holder.textView.text)
             clipboard.setPrimaryClip(clip)
 
-            Toast.makeText(holder.itemView.context, R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
+            holder.itemView.context.showShortSnackbar(R.string.copied_to_clipboard)
             true
         }
     }

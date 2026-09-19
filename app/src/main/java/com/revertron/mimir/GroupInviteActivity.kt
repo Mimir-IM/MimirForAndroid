@@ -15,7 +15,6 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.appcompat.widget.AppCompatTextView
@@ -66,11 +65,7 @@ class GroupInviteActivity : BaseActivity() {
                     if (operation == "add_user") {
                         runOnUiThread {
                             dismissProgressDialog()
-                            Toast.makeText(
-                                this@GroupInviteActivity,
-                                getString(R.string.error_accepting_invite, error),
-                                Toast.LENGTH_LONG
-                            ).show()
+                            showSnackbar(getString(R.string.error_accepting_invite, error))
                             enableButtons(true)
                         }
                     }
@@ -100,7 +95,7 @@ class GroupInviteActivity : BaseActivity() {
         mediatorPubkey = intent.getByteArrayExtra("mediator_pubkey")
 
         if (inviteId == 0L || fromPubkey.isEmpty() || chatName.isEmpty() || encryptedData.isEmpty()) {
-            Toast.makeText(this, R.string.invalid_invite, Toast.LENGTH_SHORT).show()
+            showToastBeforeFinish(R.string.invalid_invite)
             finish()
             return
         }
@@ -209,17 +204,13 @@ class GroupInviteActivity : BaseActivity() {
                 NotificationHelper.cancelGroupInviteNotification(this, inviteId)
 
                 runOnUiThread {
-                    Toast.makeText(this, R.string.invite_rejected, Toast.LENGTH_SHORT).show()
+                    showToastBeforeFinish(R.string.invite_rejected)
                     finish()
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Error rejecting invite", e)
                 runOnUiThread {
-                    Toast.makeText(
-                        this,
-                        getString(R.string.error_rejecting_invite, e.message),
-                        Toast.LENGTH_LONG
-                    ).show()
+                    showSnackbar(getString(R.string.error_rejecting_invite, e.message))
                     enableButtons(true)
                 }
             }

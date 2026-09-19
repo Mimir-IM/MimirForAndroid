@@ -3,7 +3,6 @@ package com.revertron.mimir
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.widget.Toast
 import com.revertron.mimir.net.InviteLinkCodec
 import java.net.URLDecoder
 
@@ -56,7 +55,7 @@ class UriHandlerActivity : BaseActivity() {
             else -> false
         }
         if (!routed) {
-            Toast.makeText(this, R.string.unknown_link, Toast.LENGTH_LONG).show()
+            showToastBeforeFinish(R.string.unknown_link)
         }
     }
 
@@ -93,7 +92,7 @@ class UriHandlerActivity : BaseActivity() {
         if (invite == null || invite.sessionKey == null) {
             // v1 only handles encrypted (SFU) invites. MCU invites (no fragment)
             // are a future path; fall through with a clear message for now.
-            Toast.makeText(this, R.string.group_call_invalid_link, Toast.LENGTH_LONG).show()
+            showToastBeforeFinish(R.string.group_call_invalid_link)
             return
         }
         val intent = Intent(this, GroupCallActivity::class.java)

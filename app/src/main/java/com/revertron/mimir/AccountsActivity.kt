@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.util.Log
 import android.view.MenuItem
 import android.view.View
-import android.widget.Toast
 import androidx.appcompat.widget.AppCompatEditText
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.appcompat.widget.Toolbar
@@ -60,7 +59,7 @@ class AccountsActivity: BaseActivity(), Toolbar.OnMenuItemClickListener {
             val clipboard: ClipboardManager = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
             val clip = ClipData.newPlainText("public key", pubKeyEdit.text)
             clipboard.setPrimaryClip(clip)
-            Toast.makeText(applicationContext,R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.copied_to_clipboard)
         }
 
         val host = getMimirUriHost()
@@ -72,7 +71,7 @@ class AccountsActivity: BaseActivity(), Toolbar.OnMenuItemClickListener {
             val clipboard: ClipboardManager = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
             val clip = ClipData.newPlainText("mimir link", link)
             clipboard.setPrimaryClip(clip)
-            Toast.makeText(applicationContext,R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.copied_to_clipboard)
         }
 
         buttonLink.setOnLongClickListener {
@@ -81,7 +80,7 @@ class AccountsActivity: BaseActivity(), Toolbar.OnMenuItemClickListener {
             val clipboard: ClipboardManager = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
             val clip = ClipData.newPlainText("mimir link", link)
             clipboard.setPrimaryClip(clip)
-            Toast.makeText(applicationContext,R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
+            showShortSnackbar(R.string.copied_to_clipboard)
             true
         }
 
@@ -144,7 +143,7 @@ class AccountsActivity: BaseActivity(), Toolbar.OnMenuItemClickListener {
                     }
                 } else {
                     runOnUiThread {
-                        Toast.makeText(this, R.string.error_loading_avatar_picture, Toast.LENGTH_LONG).show()
+                        showSnackbar(R.string.error_loading_avatar_picture)
                     }
                 }
             }.start()
