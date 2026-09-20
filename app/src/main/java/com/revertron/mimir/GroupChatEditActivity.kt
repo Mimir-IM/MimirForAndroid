@@ -188,13 +188,20 @@ class GroupChatEditActivity : BaseActivity() {
             supportActionBar?.title = getString(R.string.create_new_channel)
             actionButton.text = getString(R.string.create_channel)
             infoText.text = getString(R.string.create_channel_info)
-            findViewById<View>(R.id.channel_visibility).visibility = View.VISIBLE
             applyChannelLabels()
         } else {
             supportActionBar?.title = getString(R.string.create_new_chat)
             actionButton.text = getString(R.string.create_chat)
             infoText.text = getString(R.string.create_chat_info)
+            findViewById<SwitchCompat>(R.id.public_chat_switch).text =
+                getString(R.string.group_public_label)
+            findViewById<AppCompatTextView>(R.id.public_chat_hint).text =
+                getString(R.string.group_public_hint)
         }
+        // Both kinds can be public, and the choice is only offered here: the
+        // mediator fixes a chat's kind at creation and has no command to
+        // change it afterwards.
+        findViewById<View>(R.id.chat_visibility).visibility = View.VISIBLE
         setupMediatorPicker()
     }
 
@@ -463,9 +470,7 @@ class GroupChatEditActivity : BaseActivity() {
         intent.putExtra("name", name)
         intent.putExtra("description", description)
         intent.putExtra("channel", isChannel)
-        if (isChannel) {
-            intent.putExtra("public", findViewById<SwitchCompat>(R.id.public_channel_switch).isChecked)
-        }
+        intent.putExtra("public", findViewById<SwitchCompat>(R.id.public_chat_switch).isChecked)
         selectedMediator()?.let { intent.putExtra("mediator_pubkey", it) }
         avatar?.let { intent.putExtra("avatar", it) }
         startService(intent)

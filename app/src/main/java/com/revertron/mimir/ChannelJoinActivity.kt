@@ -22,13 +22,16 @@ import org.bouncycastle.util.encoders.Hex
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Confirmation step for a public-channel invite link.
+ * Confirmation step for a public-chat invite link — a public channel or a
+ * public group. The two differ only in wording and in which call does the
+ * join: a group joiner becomes a full member who may post, a channel joiner
+ * a read-only subscriber.
  *
  * Joining registers us on the link's mediator, which shows that operator our
  * public key and address — the same exposure the app asks about before
  * accepting an unfamiliar mediator elsewhere. So a link never joins silently.
  *
- * The link carries only a mediator, a chat id and a key, so the channel's name
+ * The link carries only a mediator, a chat id and a key, so the chat's name
  * is looked up from the mediator before the user is asked to commit. That
  * lookup already reveals our key to the operator, which joining would do
  * anyway; it creates no membership and stores nothing.
@@ -40,6 +43,9 @@ class ChannelJoinActivity : BaseActivity() {
         const val EXTRA_MEDIATOR_PUBKEY = "mediator_pubkey"
         const val EXTRA_CHAT_ID = "chat_id"
         const val EXTRA_SHARED_KEY = "shared_key"
+
+        /** The link pointed at a group rather than a channel. */
+        const val EXTRA_IS_GROUP = "is_group"
 
         /** Lookup retries while the connection service is still coming up. */
         private const val LOOKUP_ATTEMPTS = 6
@@ -69,6 +75,7 @@ class ChannelJoinActivity : BaseActivity() {
     private var mediatorPubkey: ByteArray = ByteArray(0)
     private var chatId: Long = 0
     private var sharedKey: ByteArray = ByteArray(0)
+    private var isGroup: Boolean = false
 
     /** Name from the preview lookup; empty until it lands. */
     private var channelName: String = ""
@@ -83,12 +90,15 @@ class ChannelJoinActivity : BaseActivity() {
         mediatorPubkey = intent.getByteArrayExtra(EXTRA_MEDIATOR_PUBKEY) ?: ByteArray(0)
         chatId = intent.getLongExtra(EXTRA_CHAT_ID, 0)
         sharedKey = intent.getByteArrayExtra(EXTRA_SHARED_KEY) ?: ByteArray(0)
+        isGroup = intent.getBooleanExtra(EXTRA_IS_GROUP, false)
 
         if (mediatorPubkey.size != 32 || chatId == 0L || sharedKey.size != 32) {
-            showShortSnackbar(R.string.channel_invalid_link)
+            showShortSnackbar(if (isGroup) R.string.group_invalid_link else R.string.channel_invalid_link)
             finish()
             return
         }
+
+        if (isGroup) applyGroupLabels()
 
         progressOverlay = findViewById(R.id.progress_overlay)
         findViewById<AppCompatTextView>(R.id.mediator_line).text =
@@ -104,6 +114,17 @@ class ChannelJoinActivity : BaseActivity() {
     override fun onDestroy() {
         super.onDestroy()
         LocalBroadcastManager.getInstance(this).unregisterReceiver(mediatorReceiver)
+    }
+
+    /** Swap the channel wording on the shared confirm screen for group wording. */
+    private fun applyGroupLabels() {
+        supportActionBar?.title = getString(R.string.group_join_title)
+        findViewById<AppCompatImageView>(R.id.avatar).setImageResource(R.drawable.ic_account_multiple_outline)
+        findViewById<AppCompatTextView>(R.id.lookup_status).text = getString(R.string.group_looking_up)
+        findViewById<AppCompatTextView>(R.id.join_prompt).text = getString(R.string.group_join_prompt)
+        findViewById<AppCompatTextView>(R.id.warning_text).text = getString(R.string.group_join_warning)
+        findViewById<AppCompatButton>(R.id.join_button).text = getString(R.string.group_join_action)
+        findViewById<AppCompatTextView>(R.id.progress_text).text = getString(R.string.group_joining)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -128,7 +149,8 @@ class ChannelJoinActivity : BaseActivity() {
             var lastError: String? = null
             for (attempt in 0 until LOOKUP_ATTEMPTS) {
                 try {
-                    val info = getMimir().previewPublicChannel(mediatorPubkey, chatId)
+                    val info = if (isGroup) getMimir().previewPublicGroup(mediatorPubkey, chatId)
+                               else getMimir().previewPublicChannel(mediatorPubkey, chatId)
                     resolved = true
                     lookupRunning.set(false)
                     mainHandler.post { showChannel(info) }
@@ -140,11 +162,11 @@ class ChannelJoinActivity : BaseActivity() {
                 }
             }
             lookupRunning.set(false)
-            Log.w(TAG, "previewPublicChannel failed: $lastError")
+            Log.w(TAG, "preview failed: $lastError")
             mainHandler.post {
                 if (!resolved) {
                     findViewById<AppCompatTextView>(R.id.lookup_status).text =
-                        getString(R.string.channel_lookup_failed)
+                        getString(if (isGroup) R.string.group_lookup_failed else R.string.channel_lookup_failed)
                 }
             }
         }.start()
@@ -169,7 +191,10 @@ class ChannelJoinActivity : BaseActivity() {
             visibility = if (info.description.isEmpty()) View.GONE else View.VISIBLE
         }
         findViewById<AppCompatTextView>(R.id.subscriber_count).apply {
-            text = getString(R.string.channel_subscriber_count, info.subscribers.toInt())
+            text = getString(
+                if (isGroup) R.string.members_only else R.string.channel_subscriber_count,
+                info.subscribers.toInt(),
+            )
             visibility = View.VISIBLE
         }
 
@@ -190,7 +215,8 @@ class ChannelJoinActivity : BaseActivity() {
         progressOverlay.visibility = View.VISIBLE
         Thread {
             try {
-                val joined = getMimir().joinPublicChannel(mediatorPubkey, chatId, sharedKey)
+                val joined = if (isGroup) getMimir().joinPublicGroup(mediatorPubkey, chatId, sharedKey)
+                             else getMimir().joinPublicChannel(mediatorPubkey, chatId, sharedKey)
                 val name = getMimir().getGroupChat(joined)?.name ?: channelName
                 mainHandler.post {
                     progressOverlay.visibility = View.GONE
@@ -203,10 +229,12 @@ class ChannelJoinActivity : BaseActivity() {
                     finish()
                 }
             } catch (e: Exception) {
-                Log.e(TAG, "joinPublicChannel failed: ${e.message}", e)
+                Log.e(TAG, "join failed: ${e.message}", e)
                 mainHandler.post {
                     progressOverlay.visibility = View.GONE
-                    showSnackbar(e.message ?: getString(R.string.channel_join_failed))
+                    showSnackbar(e.message ?: getString(
+                        if (isGroup) R.string.group_join_failed else R.string.channel_join_failed
+                    ))
                 }
             }
         }.start()

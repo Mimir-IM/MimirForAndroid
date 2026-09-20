@@ -10,8 +10,8 @@ android {
         applicationId "com.revertron.mimir"
         minSdk 23
         targetSdk 35
-        versionCode 303006 // 3.00.000
-        versionName "3.3.6"
+        versionCode 303007 // 3.00.000
+        versionName "3.3.7"
         resourceConfigurations += ['en', 'ru']
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

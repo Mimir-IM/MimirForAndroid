@@ -501,4 +501,19 @@
     <string name="channel_looking_up">Ищем канал…</string>
     <string name="channel_lookup_failed">Не удалось связаться с медиатором, чтобы посмотреть канал. Подписаться всё равно можно.</string>
     <string name="channel_subscriber_count">%1$d подписчиков</string>
+    <!-- Публичные группы -->
+    <string name="group_public_label">Публичная группа</string>
+    <string name="group_public_hint">Войти сможет любой, у кого есть ссылка. Публичная группа не приватна: ключ передаётся в ссылке, поэтому медиатор может читать сообщения.</string>
+    <string name="group_link_copied">Ссылка на группу скопирована</string>
+    <string name="group_link_private">У приватной группы нет общей ссылки — приглашайте людей вручную.</string>
+    <string name="group_join_title">Приглашение в группу</string>
+    <string name="group_join_prompt">Войти в эту группу?</string>
+    <string name="group_join_warning">При входе вы регистрируетесь на медиаторе этой группы, и его оператор увидит ваш публичный ключ и адрес. Публичная группа доступна для чтения и оператору — её ключ является частью ссылки.</string>
+    <string name="group_join_action">Войти</string>
+    <string name="group_joining">Входим…</string>
+    <string name="group_join_failed">Не удалось войти в группу</string>
+    <string name="group_invalid_link">Неверная ссылка на группу</string>
+    <string name="group_looking_up">Ищем группу…</string>
+    <string name="system_msg_user_joined_by_link">%1$s вошёл(ла) по ссылке</string>
+    <string name="group_lookup_failed">Не удалось связаться с медиатором, чтобы посмотреть группу. Войти всё равно можно.</string>
 </resources>

@@ -136,6 +136,18 @@ class GroupChatActivity : BaseChatActivity() {
                         onGroupMessageReceived(chatId, messageId, 0, msgType, replyTo)
                     }
                 }
+                // History that arrived without per-message callbacks: the chat
+                // opened by the join screen is built from an empty table while
+                // the sync is still running, so rebuild the list wholesale.
+                "ACTION_GROUP_HISTORY_SYNCED" -> {
+                    val chatId = intent.getLongExtra("chat_id", 0)
+                    if (chatId == groupChat.chatId) {
+                        mainHandler.post {
+                            adapter.reloadMessages()
+                            updateMemberCount()
+                        }
+                    }
+                }
                 "ACTION_GROUP_MESSAGE_DELETED" -> {
                     val chatId = intent.getLongExtra("chat_id", 0)
                     val guid = intent.getLongExtra("guid", 0)
@@ -457,6 +469,7 @@ class GroupChatActivity : BaseChatActivity() {
             addAction("ACTION_MEDIATOR_LEFT_CHAT")
             addAction("ACTION_MEDIATOR_ERROR")
             addAction("ACTION_GROUP_MESSAGE_RECEIVED")
+            addAction("ACTION_GROUP_HISTORY_SYNCED")
             addAction("ACTION_GROUP_MESSAGE_DELETED")
             addAction("ACTION_GROUP_MESSAGE_DELIVERED")
         }

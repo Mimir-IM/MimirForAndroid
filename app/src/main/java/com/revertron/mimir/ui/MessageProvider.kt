@@ -222,11 +222,20 @@ class MimirMessageProvider(
     override fun formatSystemMessage(context: Context, chatId: Long, data: ByteArray): String? {
         val sysMsg = try { mimirParseSystemMessage(data) } catch (_: Exception) { return null }
         return when (sysMsg) {
-            is SystemMessage.UserAdded -> context.getString(
-                R.string.system_msg_user_accepted_invite,
-                memberName(chatId, sysMsg.target),
-                memberName(chatId, sysMsg.actor)
-            )
+            // A self-service join of a public chat names the joiner as their own
+            // actor — there is no inviter to credit.
+            is SystemMessage.UserAdded -> if (sysMsg.target.contentEquals(sysMsg.actor)) {
+                context.getString(
+                    R.string.system_msg_user_joined_by_link,
+                    memberName(chatId, sysMsg.target)
+                )
+            } else {
+                context.getString(
+                    R.string.system_msg_user_accepted_invite,
+                    memberName(chatId, sysMsg.target),
+                    memberName(chatId, sysMsg.actor)
+                )
+            }
             is SystemMessage.UserLeft -> context.getString(
                 R.string.system_msg_user_left,
                 memberName(chatId, sysMsg.user)

@@ -59,7 +59,9 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
 
     /** Broadcast chat: no member list, counts only. */
     private var isChannel: Boolean = false
-    private var isPublicChannel: Boolean = false
+
+    /** Joinable by link alone — true for a public channel or a public group. */
+    private var isPublicChat: Boolean = false
     private var subscriberCount: Int = 0
 
     private val mediatorReceiver = object : BroadcastReceiver() {
@@ -171,7 +173,7 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
         if (chatInfo != null) {
             ownerPubkey = chatInfo.ownerPubkey
             isChannel = chatInfo.isChannel
-            isPublicChannel = chatInfo.isPublic
+            isPublicChat = chatInfo.isPublic
             if (isChannel) {
                 // No member list to read permissions from, so ownership is
                 // decided by the key the chat row records.
@@ -210,12 +212,16 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
         }.start()
     }
 
-    /** Shareable link for a public channel; null for anything else. */
+    /**
+     * Shareable link for a public chat — channel or group; null for a private
+     * one, which is grown by invite and has no link to hand out.
+     */
     private fun channelLink(): String? {
-        if (!isChannel || !isPublicChannel) return null
+        if (!isPublicChat) return null
         val chat = getMimir().getGroupChat(chatId) ?: return null
         if (chat.mediatorPubkey.size != 32 || chat.sharedKey.size != 32) return null
-        return ChannelLinkCodec.encode(chat.mediatorPubkey, chatId, chat.sharedKey)
+        val kind = if (isChannel) ChannelLinkCodec.Kind.CHANNEL else ChannelLinkCodec.Kind.GROUP
+        return ChannelLinkCodec.encode(kind, chat.mediatorPubkey, chatId, chat.sharedKey)
     }
 
     private fun setupScrollListener() {
@@ -281,13 +287,15 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
             descriptionSection.visibility = View.GONE
         }
 
-        // Set invite link. A public channel's link carries its key, so it is
-        // the real thing; a private channel has none and the row is hidden.
+        // Set invite link. A public chat's link carries its key, so it is the
+        // real thing; a private one has no link at all, so the row is hidden
+        // rather than showing something that cannot be followed.
         val inviteLinkText = findViewById<AppCompatTextView>(R.id.invite_link_text)
-        val inviteLink = channelLink() ?: "mimir://g/$chatId"
-        inviteLinkText.text = inviteLink
-        if (isChannel && !isPublicChannel) {
+        val inviteLink = channelLink()
+        if (inviteLink == null) {
             findViewById<View>(R.id.invite_link_section).visibility = View.GONE
+        } else {
+            inviteLinkText.text = inviteLink
         }
 
         if (isChannel) {
@@ -337,11 +345,12 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
         }
 
         findViewById<LinearLayoutCompat>(R.id.invite_link_section).setOnClickListener {
+            val link = inviteLink ?: return@setOnClickListener
             val clipboard: ClipboardManager = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
-            val clip = ClipData.newPlainText("mimir group invite link", inviteLink)
+            val clip = ClipData.newPlainText("mimir chat invite link", link)
             clipboard.setPrimaryClip(clip)
             showShortSnackbar(
-                if (isChannel) R.string.channel_link_copied else R.string.copied_to_clipboard
+                if (isChannel) R.string.channel_link_copied else R.string.group_link_copied
             )
         }
 
@@ -350,9 +359,10 @@ class GroupInfoActivity : BaseActivity(), View.OnClickListener, View.OnLongClick
             showShortSnackbar(R.string.not_yet_implemented)
         }
 
-        // A public channel is joined by link, so there is nobody to add; a
-        // private one is still grown by invite, exactly like a group.
-        if (isChannel && isPublicChannel) {
+        // A public channel is joined by link, so there is nobody to add. A
+        // public group still keeps the button: a link is one way in, an invite
+        // to somebody who does not have the link is another.
+        if (isChannel && isPublicChat) {
             findViewById<View>(R.id.add_members_button).visibility = View.GONE
         }
 

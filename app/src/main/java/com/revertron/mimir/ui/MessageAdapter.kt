@@ -925,6 +925,21 @@ class MessageAdapter(
         }
     }
 
+    /**
+     * Re-reads the whole message list from storage.
+     *
+     * A backlog sync (joining a chat, or catching up after a reconnect) writes
+     * rows straight to the database without the per-message callback that
+     * [addMessageId] rides on, so the adapter has no other way to learn they
+     * arrived. Cheap enough: the list is ids only, bodies are fetched on bind.
+     */
+    fun reloadMessages() {
+        messageIds.clear()
+        messageIds.addAll(provider.getMessageIds(chatId, groupChat))
+        guidPositionCache.clear()
+        notifyDataSetChanged()
+    }
+
     fun clearAllMessages() {
         val oldSize = messageIds.size
         messageIds.clear()

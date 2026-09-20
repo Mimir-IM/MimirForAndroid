@@ -319,7 +319,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textSize="16sp"
-                        android:ellipsize="middle"
+                        android:ellipsize="end"
                         android:singleLine="true"
                         tools:text="mimir://mm/u/abc123def456" />
 
@@ -364,7 +364,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textSize="16sp"
-                        android:ellipsize="middle"
+                        android:ellipsize="end"
                         android:singleLine="true"
                         tools:text="https://go.mimir.im/u/abc123def456" />
 

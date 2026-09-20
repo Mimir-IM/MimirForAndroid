@@ -51,6 +51,7 @@ class UriHandlerActivity : BaseActivity() {
         // Dispatch table
         //   mimir://gc/<pubkey>/<sid>#<key>   — group-call invite
         //   mimir://c/<pubkey>/<chatId>#<key> — public-channel invite
+        //   mimir://g/<pubkey>/<chatId>#<key> — public-group invite
         //   mimir://mm/u/<pubkey>/<name>      — user / contact-add (legacy authority "mm")
         //   https://go.mimir.im/u/<pubkey>/<name>   — web mirror of the contact-add link
         //   https://go.mimir.im/c/<pubkey>/<chatId>#<key> — web mirror of a channel link
@@ -73,7 +74,7 @@ class UriHandlerActivity : BaseActivity() {
     private fun routeMimirUri(uri: Uri): Boolean {
         return when (uri.host) {
             "gc" -> { openGroupCall(uri); true }
-            "c" -> { openChannelInvite(ChannelLinkCodec.parse(uri)); true }
+            "c", "g" -> { openChatInvite(ChannelLinkCodec.parse(uri), uri.host == "g"); true }
             "mm" -> routeEntityPath(uri.path?.trim('/').orEmpty().split("/"))
             else -> false
         }
@@ -85,7 +86,7 @@ class UriHandlerActivity : BaseActivity() {
         if (uri.host != "go.mimir.im") return false
         val parts = uri.path?.trim('/').orEmpty().split("/")
         if (parts.firstOrNull() == "c") {
-            openChannelInvite(ChannelLinkCodec.fromWebParts(parts, uri.fragment))
+            openChatInvite(ChannelLinkCodec.fromWebParts(parts, uri.fragment), isGroup = false)
             return true
         }
         return routeEntityPath(parts)
@@ -119,12 +120,19 @@ class UriHandlerActivity : BaseActivity() {
         startActivity(intent)
     }
 
-    private fun openChannelInvite(invite: ChannelLinkCodec.ChannelInvite?) {
+    /**
+     * A public channel or a public group; the link's first segment says which.
+     * `isGroup` repeats what the segment said, because a malformed link parses
+     * to null and still needs the right complaint.
+     */
+    private fun openChatInvite(invite: ChannelLinkCodec.ChannelInvite?, isGroup: Boolean) {
         if (invite == null) {
-            showToastBeforeFinish(R.string.channel_invalid_link)
+            showToastBeforeFinish(
+                if (isGroup) R.string.group_invalid_link else R.string.channel_invalid_link
+            )
             return
         }
-        // Already subscribed: just open it rather than re-joining.
+        // Already a member: just open it rather than re-joining.
         val existing = getMimir().getGroupChat(invite.chatId)
         if (existing != null) {
             startActivity(
@@ -139,6 +147,10 @@ class UriHandlerActivity : BaseActivity() {
                 .putExtra(ChannelJoinActivity.EXTRA_MEDIATOR_PUBKEY, invite.mediatorPubkey)
                 .putExtra(ChannelJoinActivity.EXTRA_CHAT_ID, invite.chatId)
                 .putExtra(ChannelJoinActivity.EXTRA_SHARED_KEY, invite.sharedKey)
+                .putExtra(
+                    ChannelJoinActivity.EXTRA_IS_GROUP,
+                    invite.kind == ChannelLinkCodec.Kind.GROUP,
+                )
         )
     }
 

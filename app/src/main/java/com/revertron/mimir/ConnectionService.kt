@@ -127,6 +127,12 @@ class ConnectionService : Service() {
                 }
             )
         }
+        override fun onGroupHistorySynced(chatId: Long) {
+            Log.i(TAG, "onGroupHistorySynced: chat=$chatId")
+            LocalBroadcastManager.getInstance(this@ConnectionService).sendBroadcast(
+                Intent("ACTION_GROUP_HISTORY_SYNCED").putExtra("chat_id", chatId)
+            )
+        }
         override fun onGroupMessageDeleted(chatId: Long, guid: Long) {
             LocalBroadcastManager.getInstance(this@ConnectionService).sendBroadcast(
                 Intent("ACTION_GROUP_MESSAGE_DELETED").apply {
@@ -948,13 +954,11 @@ class ConnectionService : Service() {
                                 ?: app.getDefaultMediator()
                                 ?: throw IllegalStateException(getString(R.string.no_mediator_configured))
                             val isChannel = intent.getBooleanExtra("channel", false)
+                            val isPublic = intent.getBooleanExtra("public", false)
                             val chatId = if (isChannel) {
-                                app.createChannel(
-                                    mediatorPk, name, description, avatar,
-                                    intent.getBooleanExtra("public", false),
-                                )
+                                app.createChannel(mediatorPk, name, description, avatar, isPublic)
                             } else {
-                                app.createGroup(mediatorPk, name, description, avatar)
+                                app.createGroup(mediatorPk, name, description, avatar, isPublic)
                             }
                             if (chatId != 0L) {
                                 val mediatorAddress = App.app.mimirApp

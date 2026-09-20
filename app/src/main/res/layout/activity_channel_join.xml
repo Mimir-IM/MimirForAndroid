@@ -96,6 +96,7 @@
                 android:textSize="15sp" />
 
             <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/join_prompt"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
@@ -168,6 +169,7 @@
                 android:layout_marginBottom="16dp" />
 
             <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/progress_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/channel_joining"

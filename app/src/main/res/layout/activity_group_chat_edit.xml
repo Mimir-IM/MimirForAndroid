@@ -163,9 +163,9 @@
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
-            <!-- Channel visibility. Create mode, channel kind only. -->
+            <!-- Public/private. Create mode only, for groups and channels alike. -->
             <androidx.appcompat.widget.LinearLayoutCompat
-                android:id="@+id/channel_visibility"
+                android:id="@+id/chat_visibility"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
@@ -173,13 +173,14 @@
                 android:visibility="gone">
 
                 <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/public_channel_switch"
+                    android:id="@+id/public_chat_switch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/channel_public_label"
                     android:textSize="16sp" />
 
                 <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/public_chat_hint"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/channel_public_hint"

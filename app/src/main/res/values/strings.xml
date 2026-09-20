@@ -348,6 +348,7 @@
     <string name="role_banned">banned</string>
     <string name="system_msg_role_changed">%1$s changed %2$s role to %3$s</string>
     <string name="system_msg_user_accepted_invite">%1$s accepted invite from %2$s</string>
+    <string name="system_msg_user_joined_by_link">%1$s joined by link</string>
     <string name="system_msg_user_left">%1$s left the chat</string>
     <string name="system_msg_user_banned">%1$s banned %2$s from the chat</string>
     <string name="system_msg_chat_deleted">%1$s deleted the chat</string>
@@ -562,4 +563,18 @@
     <string name="channel_looking_up">Looking up the channel…</string>
     <string name="channel_lookup_failed">Could not reach the mediator to look this channel up. You can still subscribe.</string>
     <string name="channel_subscriber_count">%1$d subscribers</string>
+    <!-- Public groups -->
+    <string name="group_public_label">Public group</string>
+    <string name="group_public_hint">Anyone with the link can join. A public group is not private: its key travels in the link, so the mediator can read the messages.</string>
+    <string name="group_link_copied">Group link copied</string>
+    <string name="group_link_private">A private group has no shareable link — invite people instead.</string>
+    <string name="group_join_title">Group invite</string>
+    <string name="group_join_prompt">Join this group?</string>
+    <string name="group_join_warning">Joining registers you on the mediator of this group, which shows its operator your public key and address. A public group is readable by that operator too — its key is part of the link.</string>
+    <string name="group_join_action">Join</string>
+    <string name="group_joining">Joining…</string>
+    <string name="group_join_failed">Could not join the group</string>
+    <string name="group_invalid_link">Invalid group link</string>
+    <string name="group_looking_up">Looking up the group…</string>
+    <string name="group_lookup_failed">Could not reach the mediator to look this group up. You can still join.</string>
 </resources>

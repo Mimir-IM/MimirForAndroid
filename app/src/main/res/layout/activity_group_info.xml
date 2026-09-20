@@ -298,9 +298,9 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textSize="16sp"
-                        android:ellipsize="middle"
+                        android:ellipsize="end"
                         android:singleLine="true"
-                        tools:text="mimir://g/abc123def456" />
+                        tools:text="mimir://g/abc123def456/42#key" />
 
                     <androidx.appcompat.widget.AppCompatTextView
                         android:layout_width="wrap_content"
